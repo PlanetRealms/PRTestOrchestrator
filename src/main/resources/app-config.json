@@ -1,0 +1,17 @@
+{
+  "topology": {
+    "proxyHost": "localhost",
+    "proxyPort": 25565,
+    "servers": [
+      "lobby-1",
+      "lobby-2",
+      "lobby-3",
+      "planets-1",
+      "planets-2",
+      "planets-3",
+      "nether-1",
+      "nether-2",
+      "nether-3"
+    ]
+  }
+}
