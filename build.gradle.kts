@@ -18,7 +18,6 @@ dependencies {
     implementation("com.rabbitmq:amqp-client:5.24.0")
     implementation("com.google.code.gson:gson:2.13.1")
     implementation("org.slf4j:slf4j-api:2.0.17")
-    runtimeOnly("org.slf4j:slf4j-simple:2.0.17")
 }
 
 group = "gg.mylittleplanet"

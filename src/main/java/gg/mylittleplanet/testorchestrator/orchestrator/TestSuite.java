@@ -8,8 +8,6 @@ import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
 import org.reflections.util.ConfigurationBuilder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Comparator;
 import java.util.List;
@@ -18,8 +16,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @RequiredArgsConstructor
 public final class TestSuite {
-    private static final Logger LOGGER = LoggerFactory.getLogger(TestSuite.class);
-
     private final @NotNull Map<@NotNull String, @NotNull RegisteredTest> testsById = new ConcurrentHashMap<>();
     private final @NotNull TestRunner testRunner;
 
@@ -74,16 +70,16 @@ public final class TestSuite {
     private @NotNull TestResult runAndLog(@NotNull RegisteredTest test) {
         final String testId = test.annotation().id();
 
-        LOGGER.info("▶ STARTED  [{}]", testId);
+        System.out.println(("▶ STARTED [" + testId + "]").indent(2));
 
         final long startedAt = System.nanoTime();
         final TestResult result = testRunner.runTest(test.execution());
         final long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
 
         if (result.success())
-            LOGGER.info("✅ PASSED   [{}] in {} ms - {}", testId, durationMs, result.message());
+            System.out.println("✅ PASSED   [" + testId + "] in " + durationMs + " ms - " + result.message());
         else
-            LOGGER.error("❌ FAILED   [{}] in {} ms - {}", testId, durationMs, result.message());
+            System.err.println("❌ FAILED   [" + testId + "] in " + durationMs + " ms - " + result.message());
 
         return result;
     }

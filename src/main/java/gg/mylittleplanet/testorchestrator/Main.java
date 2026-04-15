@@ -8,11 +8,8 @@ import gg.mylittleplanet.testorchestrator.orchestrator.TestRunner;
 import gg.mylittleplanet.testorchestrator.orchestrator.TestSuite;
 import gg.mylittleplanet.testorchestrator.probe.BackendProbeClient;
 import gg.mylittleplanet.testorchestrator.probe.ProxyProbeClient;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class Main {
-    private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
         try {
@@ -35,7 +32,7 @@ public final class Main {
 
             System.exit(0);
         } catch (Exception exception) {
-            LOGGER.error("Fatal orchestrator startup failure", exception);
+            System.err.println(exception.getMessage());
             System.exit(1);
         }
     }
