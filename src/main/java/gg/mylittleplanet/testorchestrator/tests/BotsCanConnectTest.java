@@ -1,6 +1,6 @@
 package gg.mylittleplanet.testorchestrator.tests;
 
-import gg.mylittleplanet.testorchestrator.bot.BotHandle;
+import gg.mylittleplanet.bots.MinecraftBot;
 import gg.mylittleplanet.testorchestrator.orchestrator.TestContext;
 import gg.mylittleplanet.testorchestrator.test.OrchestratedTest;
 import gg.mylittleplanet.testorchestrator.test.TestExecution;
@@ -21,13 +21,13 @@ public class BotsCanConnectTest implements TestExecution {
     }
 
     @Override
-    public @NotNull TestResult run(@NotNull TestContext testContext, @NotNull List<@NotNull BotHandle> allocatedBots) {
-        for (final BotHandle botHandle : allocatedBots) {
-            final String currentServer = testContext.proxyProbeClient().findPlayerServer(botHandle.getUsername());
+    public @NotNull TestResult run(@NotNull TestContext testContext, @NotNull List<@NotNull MinecraftBot> connectedBots) {
+        for (final MinecraftBot bot : connectedBots) {
+            final String currentServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername());
 
             if (currentServer == null || currentServer.isBlank()) {
                 return TestResult.failure(
-                        "Bot '" + botHandle.getUsername() + "' was not found on any server."
+                        "Bot '" + bot.getUsername() + "' was not found on any server."
                 );
             }
         }

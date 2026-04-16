@@ -12,6 +12,7 @@ import org.reflections.util.ConfigurationBuilder;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 @RequiredArgsConstructor
@@ -64,23 +65,27 @@ public final class TestSuite {
                 .filter(test -> test.annotation().enabled())
                 .sorted(Comparator.comparingInt(test -> test.annotation().priority()))
                 .map(this::runAndLog)
+                // FIXME not sure about how I'm handling all this mess
+                .map(CompletableFuture::join)
                 .toList();
     }
 
-    private @NotNull TestResult runAndLog(@NotNull RegisteredTest test) {
+    private @NotNull CompletableFuture<@NotNull TestResult> runAndLog(@NotNull RegisteredTest test) {
         final String testId = test.annotation().id();
 
         System.out.println(("▶ STARTED [" + testId + "]").indent(2));
 
         final long startedAt = System.nanoTime();
-        final TestResult result = testRunner.runTest(test.execution());
-        final long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+        return testRunner.runTest(test.execution())
+                .thenApply(result -> {
+                    final long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
 
-        if (result.success())
-            System.out.println("✅ PASSED   [" + testId + "] in " + durationMs + " ms - " + result.message());
-        else
-            System.err.println("❌ FAILED   [" + testId + "] in " + durationMs + " ms - " + result.message());
+                    if (result.success())
+                        System.out.println("✅ PASSED   [" + testId + "] in " + durationMs + " ms - " + result.message());
+                    else
+                        System.err.println("❌ FAILED   [" + testId + "] in " + durationMs + " ms - " + result.message());
 
-        return result;
+                    return result;
+                });
     }
 }

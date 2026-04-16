@@ -1,6 +1,6 @@
 {
   "topology": {
-    "proxyHost": "localhost",
+    "proxyHost": "10.102.232.20",
     "proxyPort": 25565,
     "servers": [
       "lobby-1",

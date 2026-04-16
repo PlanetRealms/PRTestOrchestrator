@@ -1,11 +1,13 @@
 plugins {
-    java
+    `java-library`
     application
     id("io.freefair.lombok") version "8.14"
+    id("com.gradleup.shadow") version "9.1.0"
 }
 
 repositories {
     mavenCentral()
+    mavenLocal()
 }
 
 java {
@@ -18,12 +20,25 @@ dependencies {
     implementation("com.rabbitmq:amqp-client:5.24.0")
     implementation("com.google.code.gson:gson:2.13.1")
     implementation("org.slf4j:slf4j-api:2.0.17")
+    implementation("gg.mylittleplanet:MLPBots:0.1-SNAPSHOT:all") {
+        isTransitive = false
+    }
 }
 
 group = "gg.mylittleplanet"
 version = "0.1-SNAPSHOT"
 description = "test orchestrator"
 java.sourceCompatibility = JavaVersion.VERSION_21
+
+
+tasks {
+    shadowJar {
+    }
+
+    build {
+        dependsOn(shadowJar)
+    }
+}
 
 application {
     mainClass.set("gg.mylittleplanet.testorchestrator.Main")
