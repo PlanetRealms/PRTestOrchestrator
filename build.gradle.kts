@@ -20,12 +20,12 @@ dependencies {
     implementation("com.rabbitmq:amqp-client:5.24.0")
     implementation("com.google.code.gson:gson:2.13.1")
     implementation("org.slf4j:slf4j-api:2.0.17")
-    implementation("gg.mylittleplanet:MLPBots:0.1-SNAPSHOT:all") {
+    implementation("com.planetrealms:PRBots:0.1-SNAPSHOT:all") {
         isTransitive = false
     }
 }
 
-group = "gg.mylittleplanet"
+group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "test orchestrator"
 java.sourceCompatibility = JavaVersion.VERSION_21
@@ -41,7 +41,7 @@ tasks {
 }
 
 application {
-    mainClass.set("gg.mylittleplanet.testorchestrator.Main")
+    mainClass.set("com.planetrealms.testorchestrator.Main")
 }
 
 tasks.withType<JavaCompile>().configureEach {

@@ -1,1 +1,1 @@
-rootProject.name = "MLPTestOrchestrator"
+rootProject.name = "PRTestOrchestrator"

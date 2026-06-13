@@ -1,4 +1,4 @@
-package gg.mylittleplanet.testorchestrator.test;
+package com.planetrealms.testorchestrator.test;
 
 import org.jetbrains.annotations.NotNull;
 

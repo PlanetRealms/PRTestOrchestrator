@@ -1,11 +1,11 @@
-package gg.mylittleplanet.testorchestrator;
+package com.planetrealms.testorchestrator;
 
-import gg.mylittleplanet.testorchestrator.config.AppConfig;
-import gg.mylittleplanet.testorchestrator.config.AppConfigLoader;
-import gg.mylittleplanet.testorchestrator.orchestrator.TestRunner;
-import gg.mylittleplanet.testorchestrator.orchestrator.TestSuite;
-import gg.mylittleplanet.testorchestrator.probe.BackendProbeClient;
-import gg.mylittleplanet.testorchestrator.probe.ProxyProbeClient;
+import com.planetrealms.testorchestrator.config.AppConfig;
+import com.planetrealms.testorchestrator.config.AppConfigLoader;
+import com.planetrealms.testorchestrator.orchestrator.TestRunner;
+import com.planetrealms.testorchestrator.orchestrator.TestSuite;
+import com.planetrealms.testorchestrator.probe.BackendProbeClient;
+import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
 
 public final class Main {
 

@@ -1,6 +1,6 @@
-package gg.mylittleplanet.testorchestrator.config;
+package com.planetrealms.testorchestrator.config;
 
-import gg.mylittleplanet.testorchestrator.util.JsonUtils;
+import com.planetrealms.testorchestrator.util.JsonUtils;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 

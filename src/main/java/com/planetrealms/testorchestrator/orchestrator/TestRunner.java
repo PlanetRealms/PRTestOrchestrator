@@ -1,11 +1,11 @@
-package gg.mylittleplanet.testorchestrator.orchestrator;
+package com.planetrealms.testorchestrator.orchestrator;
 
-import gg.mylittleplanet.bots.MinecraftBot;
-import gg.mylittleplanet.testorchestrator.config.AppConfig;
-import gg.mylittleplanet.testorchestrator.probe.BackendProbeClient;
-import gg.mylittleplanet.testorchestrator.probe.ProxyProbeClient;
-import gg.mylittleplanet.testorchestrator.test.TestExecution;
-import gg.mylittleplanet.testorchestrator.test.TestResult;
+import com.planetrealms.bots.MinecraftBot;
+import com.planetrealms.testorchestrator.config.AppConfig;
+import com.planetrealms.testorchestrator.probe.BackendProbeClient;
+import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
+import com.planetrealms.testorchestrator.test.TestExecution;
+import com.planetrealms.testorchestrator.test.TestResult;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
@@ -50,7 +50,7 @@ public class TestRunner {
     private List<MinecraftBot> createBots(int amount) {
         final List<MinecraftBot> bots = new ArrayList<>();
         for (int i = 0; i < amount; i++) {
-            final MinecraftBot bot = new MinecraftBot("MLP_BOT_" + i);
+            final MinecraftBot bot = new MinecraftBot("PR_BOT_" + i);
             bots.add(bot);
         }
         return bots;

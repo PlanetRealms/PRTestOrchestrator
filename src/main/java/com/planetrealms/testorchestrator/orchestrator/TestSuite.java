@@ -1,8 +1,8 @@
-package gg.mylittleplanet.testorchestrator.orchestrator;
+package com.planetrealms.testorchestrator.orchestrator;
 
-import gg.mylittleplanet.testorchestrator.test.OrchestratedTest;
-import gg.mylittleplanet.testorchestrator.test.TestExecution;
-import gg.mylittleplanet.testorchestrator.test.TestResult;
+import com.planetrealms.testorchestrator.test.OrchestratedTest;
+import com.planetrealms.testorchestrator.test.TestExecution;
+import com.planetrealms.testorchestrator.test.TestResult;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;

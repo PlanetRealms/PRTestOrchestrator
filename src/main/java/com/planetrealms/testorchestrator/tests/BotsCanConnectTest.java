@@ -1,11 +1,11 @@
-package gg.mylittleplanet.testorchestrator.tests;
+package com.planetrealms.testorchestrator.tests;
 
-import gg.mylittleplanet.bots.MinecraftBot;
-import gg.mylittleplanet.testorchestrator.orchestrator.TestContext;
-import gg.mylittleplanet.testorchestrator.test.OrchestratedTest;
-import gg.mylittleplanet.testorchestrator.test.TestExecution;
-import gg.mylittleplanet.testorchestrator.test.TestRequirements;
-import gg.mylittleplanet.testorchestrator.test.TestResult;
+import com.planetrealms.bots.MinecraftBot;
+import com.planetrealms.testorchestrator.orchestrator.TestContext;
+import com.planetrealms.testorchestrator.test.OrchestratedTest;
+import com.planetrealms.testorchestrator.test.TestExecution;
+import com.planetrealms.testorchestrator.test.TestRequirements;
+import com.planetrealms.testorchestrator.test.TestResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

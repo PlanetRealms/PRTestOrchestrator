@@ -1,4 +1,4 @@
-package gg.mylittleplanet.testorchestrator.util;
+package com.planetrealms.testorchestrator.util;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

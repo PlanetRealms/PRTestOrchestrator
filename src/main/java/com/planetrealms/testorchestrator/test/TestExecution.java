@@ -1,7 +1,7 @@
-package gg.mylittleplanet.testorchestrator.test;
+package com.planetrealms.testorchestrator.test;
 
-import gg.mylittleplanet.bots.MinecraftBot;
-import gg.mylittleplanet.testorchestrator.orchestrator.TestContext;
+import com.planetrealms.bots.MinecraftBot;
+import com.planetrealms.testorchestrator.orchestrator.TestContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

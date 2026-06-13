@@ -1,4 +1,4 @@
-package gg.mylittleplanet.testorchestrator.probe;
+package com.planetrealms.testorchestrator.probe;
 
 public class BackendProbeClient extends AbstractProbeClient {
 }

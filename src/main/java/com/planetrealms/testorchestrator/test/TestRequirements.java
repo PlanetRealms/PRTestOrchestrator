@@ -1,4 +1,4 @@
-package gg.mylittleplanet.testorchestrator.test;
+package com.planetrealms.testorchestrator.test;
 
 import lombok.Builder;
 import lombok.Value;
