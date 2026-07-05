@@ -1,17 +1,23 @@
 {
   "topology": {
-    "proxyHost": "10.102.232.20",
-    "proxyPort": 25565,
-    "servers": [
-      "lobby-1",
-      "lobby-2",
-      "lobby-3",
-      "planets-1",
-      "planets-2",
-      "planets-3",
-      "nether-1",
-      "nether-2",
-      "nether-3"
-    ]
+    "proxyHost": "localhost",
+    "proxyPort": 25566
+  },
+  "rabbitMq": {
+    "username": "mlp",
+    "password": "changeme",
+    "host": "localhost",
+    "port": 5673,
+    "exchanges": {
+      "backendEventsExchange": "mlp.test.skyblock.events",
+      "proxyEventsExchange": "mlp.test.proxy.events"
+    },
+    "orchestrator": {
+      "instanceId": "test-orchestrator",
+      "queueTtlMillis": 10000,
+      "backendQueueSuffix": "backend.events",
+      "proxyQueueSuffix": "proxy.events",
+      "targetProxyServerId": "proxy"
+    }
   }
 }

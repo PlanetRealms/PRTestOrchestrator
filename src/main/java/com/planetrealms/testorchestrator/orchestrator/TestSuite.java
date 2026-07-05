@@ -28,8 +28,9 @@ public final class TestSuite {
 
     public void register(@NotNull OrchestratedTest annotation, @NotNull TestExecution execution) {
         final RegisteredTest previous = testsById.putIfAbsent(annotation.id(), new RegisteredTest(annotation, execution));
-        if (previous != null)
+        if (previous != null) {
             throw new IllegalStateException("Duplicate test id: " + annotation.id());
+        }
     }
 
     public void registerAllAnnotated(@NotNull String packageName) {
@@ -54,7 +55,8 @@ public final class TestSuite {
                         register(annotation, execution);
                     } catch (ReflectiveOperationException exception) {
                         throw new IllegalStateException(
-                                "Failed to instantiate test class: " + testClass.getName(), exception
+                                "Failed to instantiate test class: " + testClass.getName(),
+                                exception
                         );
                     }
                 });
@@ -65,7 +67,6 @@ public final class TestSuite {
                 .filter(test -> test.annotation().enabled())
                 .sorted(Comparator.comparingInt(test -> test.annotation().priority()))
                 .map(this::runAndLog)
-                // FIXME not sure about how I'm handling all this mess
                 .map(CompletableFuture::join)
                 .toList();
     }
@@ -80,10 +81,11 @@ public final class TestSuite {
                 .thenApply(result -> {
                     final long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
 
-                    if (result.success())
+                    if (result.success()) {
                         System.out.println("✅ PASSED   [" + testId + "] in " + durationMs + " ms - " + result.message());
-                    else
+                    } else {
                         System.err.println("❌ FAILED   [" + testId + "] in " + durationMs + " ms - " + result.message());
+                    }
 
                     return result;
                 });

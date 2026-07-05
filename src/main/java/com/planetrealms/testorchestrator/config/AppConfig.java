@@ -2,10 +2,39 @@ package com.planetrealms.testorchestrator.config;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+public record AppConfig(
+        @NotNull TopologyConfig topology,
+        @NotNull RabbitMqConfig rabbitMq
+) {
 
-public record AppConfig(@NotNull TopologyConfig topology) {
+    public record TopologyConfig(
+            @NotNull String proxyHost,
+            int proxyPort
+    ) {
+    }
 
-    public record TopologyConfig(@NotNull String proxyHost, int proxyPort, @NotNull List<@NotNull String> servers) {
+    public record RabbitMqConfig(
+            @NotNull String username,
+            @NotNull String password,
+            @NotNull String host,
+            int port,
+            @NotNull ExchangesConfig exchanges,
+            @NotNull OrchestratorConfig orchestrator
+    ) {
+    }
+
+    public record ExchangesConfig(
+            @NotNull String backendEventsExchange,
+            @NotNull String proxyEventsExchange
+    ) {
+    }
+
+    public record OrchestratorConfig(
+            @NotNull String instanceId,
+            long queueTtlMillis,
+            @NotNull String backendQueueSuffix,
+            @NotNull String proxyQueueSuffix,
+            @NotNull String targetProxyServerId
+    ) {
     }
 }

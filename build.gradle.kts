@@ -23,6 +23,8 @@ dependencies {
     implementation("com.planetrealms:PRBots:0.1-SNAPSHOT:all") {
         isTransitive = false
     }
+    implementation("com.planetrealms:PRTestEvents-proxy:0.1-SNAPSHOT")
+    implementation("com.planetrealms:PRTestEvents-backend:0.1-SNAPSHOT")
 }
 
 group = "com.planetrealms"
