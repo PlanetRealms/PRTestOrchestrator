@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 @OrchestratedTest(id = "bots-can-connect", priority = 0)
-public class BotsCanConnectTest implements TestExecution {
+public class CanConnectTest implements TestExecution {
 
     @Override
     public @NotNull TestRequirements getRequirements() {
