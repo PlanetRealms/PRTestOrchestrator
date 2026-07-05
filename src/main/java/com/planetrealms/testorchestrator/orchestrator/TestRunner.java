@@ -20,28 +20,45 @@ public class TestRunner {
     private final @NotNull ProxyProbeClient proxyProbeClient;
     private final @NotNull BackendProbeClient backendProbeClient;
 
-    public @NotNull CompletableFuture<@NotNull TestResult> runTest(@NotNull final TestExecution testExecution) {
+    public @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> prepareConnectedBots(int amount) {
+        final List<MinecraftBot> bots = this.createBots(amount);
+        final AppConfig.TopologyConfig topology = appConfig.topology();
+
+        return this.connectBotsSequentially(bots, topology)
+                .thenApply(unused -> bots);
+    }
+
+    public @NotNull CompletableFuture<@NotNull TestResult> runTest(
+            @NotNull TestExecution testExecution,
+            @NotNull List<@NotNull MinecraftBot> connectedBots
+    ) {
         final TestContext testContext = new TestContext(
                 appConfig,
                 proxyProbeClient,
                 backendProbeClient
         );
 
-        final List<MinecraftBot> bots = this.createBots(testExecution.getRequirements().requiredBots());
-        final AppConfig.TopologyConfig topology = appConfig.topology();
+        final int requiredBots = testExecution.getRequirements().requiredBots();
 
-        return this.connectBotsSequentially(bots, topology)
-                .thenApply(unused -> {
-                    try {
-                        return testExecution.run(testContext, bots);
-                    } catch (Exception exception) {
-                        return TestResult.failure("Test threw exception: " + exception.getMessage());
-                    }
-                })
-                .exceptionally(throwable ->
-                        TestResult.failure("Failed before test execution: " + throwable.getMessage())
-                )
-                .whenComplete((result, throwable) -> disconnectBotsQuietly(bots));
+        if (connectedBots.size() < requiredBots) {
+            return CompletableFuture.completedFuture(
+                    TestResult.failure(
+                            "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
+                    )
+            );
+        }
+
+        final List<MinecraftBot> botsForTest = connectedBots.subList(0, requiredBots);
+
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return testExecution.run(testContext, botsForTest);
+            } catch (Exception exception) {
+                return TestResult.failure("Test threw exception: " + exception.getMessage());
+            }
+        }).exceptionally(throwable ->
+                TestResult.failure("Failed before test execution: " + throwable.getMessage())
+        );
     }
 
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
@@ -53,7 +70,7 @@ public class TestRunner {
         for (MinecraftBot bot : bots) {
             chain = chain
                     .thenCompose(unused -> bot.connect(topology.proxyHost(), topology.proxyPort()))
-                    .thenCompose(unused -> delay(3000));
+                    .thenCompose(unused -> this.delay(3000));
         }
 
         return chain;
@@ -76,18 +93,5 @@ public class TestRunner {
             bots.add(new MinecraftBot("PR_BOT_" + i));
         }
         return bots;
-    }
-
-    private void disconnectBotsQuietly(@NotNull List<MinecraftBot> bots) {
-        for (final MinecraftBot bot : bots) {
-            try {
-                final Method disconnectMethod = bot.getClass().getMethod("disconnect");
-                disconnectMethod.invoke(bot);
-            } catch (NoSuchMethodException ignored) {
-                // Bot library has no public disconnect method
-            } catch (Exception ignored) {
-                // Best-effort cleanup only
-            }
-        }
     }
 }

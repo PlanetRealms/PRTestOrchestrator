@@ -10,13 +10,13 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@OrchestratedTest(id = "bots-can-connect")
+@OrchestratedTest(id = "bots-can-connect", priority = 0)
 public class BotsCanConnectTest implements TestExecution {
 
     @Override
     public @NotNull TestRequirements getRequirements() {
         return TestRequirements.builder()
-                .requiredBots(3)
+                .requiredBots(1)
                 .build();
     }
 
@@ -33,7 +33,7 @@ public class BotsCanConnectTest implements TestExecution {
         }
 
         return TestResult.success(
-                "All bots connected and were found."
+                "Bot successfully connected to the server and was found on the server."
         );
     }
 }
