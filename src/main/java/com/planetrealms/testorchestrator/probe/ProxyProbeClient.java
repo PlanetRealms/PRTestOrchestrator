@@ -16,10 +16,12 @@ public final class ProxyProbeClient extends AbstractProbeClient {
 
     public @Nullable String findPlayerServer(@NotNull String username) {
         try {
+            System.out.println("POST EVENT NOW!");
             return infrastructure.proxyEventBus()
                     .postToServerAndWaitForResponse(
                             new GetPlayerServerEvent(
-                                    appConfig.rabbitMq().orchestrator().instanceId()
+                                    appConfig.rabbitMq().orchestrator().instanceId(),
+                                    username
                             ),
                             appConfig.rabbitMq().orchestrator().targetProxyServerId()
                     )

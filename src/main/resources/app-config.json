@@ -1,7 +1,7 @@
 {
   "topology": {
     "proxyHost": "localhost",
-    "proxyPort": 25566
+    "proxyPort": 25465
   },
   "rabbitMq": {
     "username": "mlp",

@@ -30,12 +30,7 @@ public class TestRunner {
         final List<MinecraftBot> bots = this.createBots(testExecution.getRequirements().requiredBots());
         final AppConfig.TopologyConfig topology = appConfig.topology();
 
-        //noinspection unchecked
-        final CompletableFuture<Void>[] connectionFutures = bots.stream()
-                .map(bot -> bot.connect(topology.proxyHost(), topology.proxyPort()))
-                .toArray(CompletableFuture[]::new);
-
-        return CompletableFuture.allOf(connectionFutures)
+        return this.connectBotsSequentially(bots, topology)
                 .thenApply(unused -> {
                     try {
                         return testExecution.run(testContext, bots);
@@ -47,6 +42,32 @@ public class TestRunner {
                         TestResult.failure("Failed before test execution: " + throwable.getMessage())
                 )
                 .whenComplete((result, throwable) -> disconnectBotsQuietly(bots));
+    }
+
+    private @NotNull CompletableFuture<Void> connectBotsSequentially(
+            @NotNull List<MinecraftBot> bots,
+            @NotNull AppConfig.TopologyConfig topology
+    ) {
+        CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
+
+        for (MinecraftBot bot : bots) {
+            chain = chain
+                    .thenCompose(unused -> bot.connect(topology.proxyHost(), topology.proxyPort()))
+                    .thenCompose(unused -> delay(3000));
+        }
+
+        return chain;
+    }
+
+    private @NotNull CompletableFuture<Void> delay(long millis) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                Thread.sleep(millis);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(exception);
+            }
+        });
     }
 
     private @NotNull List<MinecraftBot> createBots(int amount) {
