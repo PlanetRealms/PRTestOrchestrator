@@ -14,11 +14,7 @@ public final class Main {
         ProbeInfrastructure probeInfrastructure = null;
 
         try {
-            final String configPath = Main.class.getClassLoader()
-                    .getResource("app-config.json")
-                    .getPath();
-
-            final AppConfig config = AppConfigLoader.load(configPath);
+            final AppConfig config = AppConfigLoader.loadFromClasspath("app-config.json");
 
             probeInfrastructure = new ProbeInfrastructure(config);
             probeInfrastructure.initialize();

@@ -8,6 +8,7 @@ plugins {
 repositories {
     mavenCentral()
     mavenLocal()
+    flatDir { dirs("../libs") }
 }
 
 java {
@@ -25,6 +26,7 @@ dependencies {
     }
     implementation("com.planetrealms:PRTestEvents-proxy:0.1-SNAPSHOT")
     implementation("com.planetrealms:PRTestEvents-backend:0.1-SNAPSHOT")
+    implementation("com.planetrealms:PREvents:0.1-SNAPSHOT")
 }
 
 group = "com.planetrealms"
