@@ -1,7 +1,7 @@
 plugins {
     `java-library`
     application
-    id("io.freefair.lombok") version "8.14"
+    id("io.freefair.lombok") version "9.5.0"
     id("com.gradleup.shadow") version "9.1.0"
 }
 
@@ -10,17 +10,19 @@ repositories {
     mavenLocal()
 }
 
+val javaVersion = 21
+
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
 }
 
 dependencies {
-    implementation("org.jetbrains:annotations:26.0.2")
+    implementation("org.jetbrains:annotations:26.1.0")
     implementation("org.reflections:reflections:0.10.2")
-    implementation("com.rabbitmq:amqp-client:5.24.0")
-    implementation("com.google.code.gson:gson:2.13.1")
-    implementation("org.slf4j:slf4j-api:2.0.17")
-    implementation("com.planetrealms:PRBots:0.1-SNAPSHOT:all") {
+    implementation("com.rabbitmq:amqp-client:5.34.0")
+    implementation("com.google.code.gson:gson:2.14.0")
+    implementation("org.slf4j:slf4j-api:2.0.18")
+    implementation("com.planetrealms:PRBots-shadow:0.1-SNAPSHOT") {
         isTransitive = false
     }
     implementation("com.planetrealms:PRTestEvents-proxy:0.1-SNAPSHOT")
@@ -30,7 +32,6 @@ dependencies {
 group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "test orchestrator"
-java.sourceCompatibility = JavaVersion.VERSION_21
 
 
 tasks {
