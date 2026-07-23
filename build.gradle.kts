@@ -10,7 +10,7 @@ repositories {
     mavenLocal()
 }
 
-val javaVersion = 21
+val javaVersion = 25
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
