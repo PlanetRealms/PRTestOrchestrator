@@ -1,6 +1,7 @@
 package com.planetrealms.testorchestrator.tests;
 
 import com.planetrealms.bots.MinecraftBot;
+import com.planetrealms.testevents.proxy.ProxyServer;
 import com.planetrealms.testorchestrator.orchestrator.TestContext;
 import com.planetrealms.testorchestrator.test.OrchestratedTest;
 import com.planetrealms.testorchestrator.test.TestExecution;
@@ -10,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@OrchestratedTest(id = "bots-can-connect", priority = 0)
+@OrchestratedTest(id = "bots-can-connect")
 public class CanConnectTest implements TestExecution {
 
     @Override
@@ -23,9 +24,9 @@ public class CanConnectTest implements TestExecution {
     @Override
     public @NotNull TestResult run(@NotNull TestContext testContext, @NotNull List<@NotNull MinecraftBot> connectedBots) {
         for (final MinecraftBot bot : connectedBots) {
-            final String currentServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername());
+            final ProxyServer currentServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
 
-            if (currentServer == null || currentServer.isBlank()) {
+            if (currentServer == null) {
                 return TestResult.failure(
                         "Bot '" + bot.getUsername() + "' was not found on any server."
                 );
