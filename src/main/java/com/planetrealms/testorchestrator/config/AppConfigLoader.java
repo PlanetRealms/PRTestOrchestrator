@@ -13,11 +13,6 @@ import java.nio.file.Path;
 @UtilityClass
 public final class AppConfigLoader {
 
-    public static @NotNull AppConfig load(@NotNull String path) throws IOException {
-        final String json = Files.readString(Path.of(path));
-        return JsonUtils.GSON.fromJson(json, AppConfig.class);
-    }
-
     public static @NotNull AppConfig loadFromClasspath(@NotNull String resourceName) throws IOException {
         try (InputStream stream = AppConfigLoader.class.getClassLoader().getResourceAsStream(resourceName)) {
             if (stream == null) {

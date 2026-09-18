@@ -1,13 +1,13 @@
 {
   "topology": {
-    "proxyHost": "localhost",
-    "proxyPort": 25465
+    "proxyHost": "pr_proxy",
+    "proxyPort": 25565
   },
   "rabbitMq": {
     "username": "planetrealms",
     "password": "changeme",
-    "host": "localhost",
-    "port": 5673,
+    "host": "pr_rabbitmq",
+    "port": 5672,
     "exchanges": {
       "backendEventsExchange": "pr.test.skyblock.events",
       "proxyEventsExchange": "pr.test.proxy.events"
@@ -18,6 +18,14 @@
       "backendQueueSuffix": "backend.events",
       "proxyQueueSuffix": "proxy.events",
       "targetProxyServerId": "proxy"
+    }
+  },
+  "balancing": {
+    "social": {
+      "softCap": 3,
+      "loadWeight": 2.0,
+      "friendWeight": 4.0,
+      "planetMemberWeight": 6.0
     }
   }
 }

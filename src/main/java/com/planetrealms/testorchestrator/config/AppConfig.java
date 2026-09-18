@@ -4,7 +4,8 @@ import org.jetbrains.annotations.NotNull;
 
 public record AppConfig(
         @NotNull TopologyConfig topology,
-        @NotNull RabbitMqConfig rabbitMq
+        @NotNull RabbitMqConfig rabbitMq,
+        @NotNull BalancingConfig balancing
 ) {
 
     public record TopologyConfig(
@@ -35,6 +36,19 @@ public record AppConfig(
             @NotNull String backendQueueSuffix,
             @NotNull String proxyQueueSuffix,
             @NotNull String targetProxyServerId
+    ) {
+    }
+
+    public record BalancingConfig(
+            @NotNull SocialBalancingConfig social
+    ) {
+    }
+
+    public record SocialBalancingConfig(
+            int softCap,
+            double loadWeight,
+            double friendWeight,
+            double planetMemberWeight
     ) {
     }
 }

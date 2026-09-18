@@ -10,11 +10,13 @@ import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
 
 public final class Main {
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         ProbeInfrastructure probeInfrastructure = null;
 
         try {
             final AppConfig config = AppConfigLoader.loadFromClasspath("app-config.json");
+            // FIXME export it??
+           // TestEnvironmentExporter.export(config, Path.of("test-environment.json"));
 
             probeInfrastructure = new ProbeInfrastructure(config);
             probeInfrastructure.initialize();
