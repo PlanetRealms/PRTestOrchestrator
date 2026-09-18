@@ -4,13 +4,13 @@
     "proxyPort": 25465
   },
   "rabbitMq": {
-    "username": "mlp",
+    "username": "planetrealms",
     "password": "changeme",
     "host": "localhost",
     "port": 5673,
     "exchanges": {
-      "backendEventsExchange": "mlp.test.skyblock.events",
-      "proxyEventsExchange": "mlp.test.proxy.events"
+      "backendEventsExchange": "pr.test.skyblock.events",
+      "proxyEventsExchange": "pr.test.proxy.events"
     },
     "orchestrator": {
       "instanceId": "test-orchestrator",
