@@ -80,6 +80,7 @@ public final class TestSuite {
             return List.of();
         }
 
+        // FIXME run for one test each, not this way. Disconnect the players each time for new test and rejoin
         final int maxRequiredBots = enabledTests.stream()
                 .mapToInt(test -> test.execution().getRequirements().requiredBots())
                 .max()
