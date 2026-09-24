@@ -65,6 +65,7 @@ public final class TestSuite {
                 });
     }
 
+    // FIXME export this to a file so we can make a nice report of the test results
     @Unmodifiable
     public @NotNull List<@NotNull LoggedTestResult> runAllEnabled() {
         final List<RegisteredTest> enabledTests = testsById.values().stream()

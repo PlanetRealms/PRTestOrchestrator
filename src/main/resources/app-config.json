@@ -1,13 +1,8 @@
 {
-  "topology": {
-    "proxyHost": "pr_proxy",
-    "proxyPort": 25565
+  "paths": {
+    "infraDirectory": "/home/wega/Documents/IdeaProjects/PlanetRealms/PRTestOrchestrator/infra"
   },
   "rabbitMq": {
-    "username": "planetrealms",
-    "password": "changeme",
-    "host": "pr_rabbitmq",
-    "port": 5672,
     "exchanges": {
       "backendEventsExchange": "pr.test.skyblock.events",
       "proxyEventsExchange": "pr.test.proxy.events"

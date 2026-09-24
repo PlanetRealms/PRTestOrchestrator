@@ -23,12 +23,14 @@ dependencies {
     implementation("com.rabbitmq:amqp-client:5.34.0")
     implementation("com.google.code.gson:gson:2.14.0")
     implementation("org.slf4j:slf4j-api:2.0.18")
-    implementation("com.planetrealms:PRBots-all:0.1-SNAPSHOT") {
-        isTransitive = false
-    }
-    implementation("com.planetrealms:PRTestEvents-proxy:0.1-SNAPSHOT")
-    implementation("com.planetrealms:PRTestEvents-backend:0.1-SNAPSHOT")
-    implementation("com.planetrealms:PREvents:0.1-SNAPSHOT")
+    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+
+//    implementation("com.planetrealms:PRBots-all:0.1-SNAPSHOT") {
+//        isTransitive = false
+//    }
+//    implementation("com.planetrealms:PRTestEvents-proxy:0.1-SNAPSHOT")
+//    implementation("com.planetrealms:PRTestEvents-backend:0.1-SNAPSHOT")
+//    implementation("com.planetrealms:PREvents:0.1-SNAPSHOT")
 }
 
 group = "com.planetrealms"

@@ -79,6 +79,7 @@ public class SoftCapIsPerSocialServerTest
     }
 
     private boolean isLimbo(ProxyServer server) {
+        // FIXME add limbo name to config. Search for it cuz it's used elsewhere too in this project
         return server.protocolData().serverId().equalsIgnoreCase("limbo");
     }
 }

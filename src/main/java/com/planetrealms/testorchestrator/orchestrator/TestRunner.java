@@ -2,6 +2,7 @@ package com.planetrealms.testorchestrator.orchestrator;
 
 import com.planetrealms.bots.MinecraftBot;
 import com.planetrealms.testorchestrator.config.AppConfig;
+import com.planetrealms.testorchestrator.config.RuntimeConfig;
 import com.planetrealms.testorchestrator.probe.BackendProbeClient;
 import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
 import com.planetrealms.testorchestrator.test.TestExecution;
@@ -9,7 +10,6 @@ import com.planetrealms.testorchestrator.test.TestResult;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -22,9 +22,9 @@ public class TestRunner {
 
     public @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> prepareConnectedBots(int amount) {
         final List<MinecraftBot> bots = this.createBots(amount);
-        final AppConfig.TopologyConfig topology = appConfig.topology();
+        final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
 
-        return this.connectBotsSequentially(bots, topology)
+        return this.connectBotsSequentially(bots, runtimeConfig)
                 .thenApply(unused -> bots);
     }
 
@@ -63,13 +63,13 @@ public class TestRunner {
 
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
             @NotNull List<MinecraftBot> bots,
-            @NotNull AppConfig.TopologyConfig topology
-    ) {
+            @NotNull RuntimeConfig runtimeConfig
+            ) {
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
 
         for (MinecraftBot bot : bots) {
             chain = chain
-                    .thenCompose(unused -> bot.connect(topology.proxyHost(), topology.proxyPort()))
+                    .thenCompose(unused -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
                     .thenCompose(unused -> this.delay(3000));
         }
 

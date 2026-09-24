@@ -3,22 +3,17 @@ package com.planetrealms.testorchestrator.config;
 import org.jetbrains.annotations.NotNull;
 
 public record AppConfig(
-        @NotNull TopologyConfig topology,
+        @NotNull PathsConfig paths,
         @NotNull RabbitMqConfig rabbitMq,
         @NotNull BalancingConfig balancing
 ) {
 
-    public record TopologyConfig(
-            @NotNull String proxyHost,
-            int proxyPort
+    public record PathsConfig(
+            @NotNull String infraDirectory
     ) {
     }
 
     public record RabbitMqConfig(
-            @NotNull String username,
-            @NotNull String password,
-            @NotNull String host,
-            int port,
             @NotNull ExchangesConfig exchanges,
             @NotNull OrchestratorConfig orchestrator
     ) {
