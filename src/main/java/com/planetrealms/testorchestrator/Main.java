@@ -30,7 +30,17 @@ public final class Main {
 
             final TestSuite testSuite = new TestSuite(testRunner);
             testSuite.registerAllAnnotated(Main.class.getPackageName() + ".tests");
-            testSuite.runAllEnabled();
+            final var results = testSuite.runAllEnabled();
+
+            try {
+                final java.nio.file.Path reportPath = com.planetrealms.testorchestrator.report.HtmlReportGenerator.generateReport(
+                        results,
+                        java.nio.file.Path.of("build", "reports", "bot-test-summary.html")
+                );
+                System.out.println("📊 Test report generated: " + reportPath.toUri());
+            } catch (Exception reportException) {
+                System.err.println("⚠️ Failed to generate test report: " + reportException.getMessage());
+            }
 
             System.exit(0);
         } catch (Exception exception) {
