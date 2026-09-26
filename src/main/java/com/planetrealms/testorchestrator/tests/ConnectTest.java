@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@OrchestratedTest(id = "can-connect")
+@OrchestratedTest(id = "can-connect", priority = 0)
 public class ConnectTest implements TestExecution {
 
     @Override

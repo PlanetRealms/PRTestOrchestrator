@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Duration;
 import java.util.List;
 
-@OrchestratedTest(id = "can-register")
+@OrchestratedTest(id = "can-register", priority = 1)
 public class RegisterTest implements TestExecution {
 
     @Override

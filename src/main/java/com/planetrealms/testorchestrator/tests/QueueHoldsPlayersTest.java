@@ -12,49 +12,94 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-@OrchestratedTest(id = "queue-holds-players")
+// FIXME: Needs to respect the amount of lobby servers, not just soft cap.
+//  If there are 2 lobby servers and soft cap is 3, then 6 players should be
+//  allowed in lobbies, not just 3.
+//  Maybe create multiple config files and test all of them?
+@OrchestratedTest(id = "queue-holds-players", priority = 2)
 public class QueueHoldsPlayersTest extends RegisterTest {
+
+    final List<MinecraftBot> lobbyBots = new ArrayList<>();
+    final List<MinecraftBot> queueBots = new ArrayList<>();
 
     @Override
     public @NotNull TestRequirements getRequirements(@NotNull TestContext testContext) {
-        final int softCap = testContext.appConfig().balancing().social().softCap();
-        if (softCap > 10 || softCap < 1)
-            throw new IllegalStateException("Soft cap must be between 1 and 10, but was: " + softCap);
+        final int softCap = testContext.appConfig()
+                .balancing()
+                .social()
+                .softCap();
+
+        if (softCap > 3 || softCap < 1) 
+            throw new IllegalStateException(
+                    "Soft cap must be between 1 and 3 for this test, but was: " + softCap
+            );
 
         return TestRequirements.builder()
-                .requiredBots(softCap + 3)
+                .requiredBots(softCap * 2)
                 .build();
     }
 
     @Override
-    public @NotNull TestResult run(@NotNull TestContext testContext, @NotNull List<@NotNull MinecraftBot> connectedBots) {
+    public @NotNull TestResult run(
+            @NotNull TestContext testContext,
+            @NotNull List<@NotNull MinecraftBot> connectedBots
+    ) {
         final var result = super.run(testContext, connectedBots);
-        if (!result.success())
+        if (!result.success()) 
             return result;
 
-        final var softCap = testContext.appConfig().balancing().social().softCap();
+        lobbyBots.clear();
+        queueBots.clear();
 
-        // check that soft cap players are on lobby servers and the rest are in queue
-        final List<MinecraftBot> lobbyBots = new ArrayList<>();
-        final List<MinecraftBot> queueBots = new ArrayList<>();
-        for (var bot : connectedBots) {
-            final ProxyServer server = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
+        final int softCap = testContext.appConfig()
+                .balancing()
+                .social()
+                .softCap();
+
+        for (MinecraftBot bot : connectedBots) {
+            final ProxyServer server = testContext.proxyProbeClient()
+                    .findPlayerServer(bot.getUsername())
+                    .join();
+
             final ProtocolServerType serverType = server.serverType();
+
             if (serverType == ProtocolServerType.LOBBY) {
                 lobbyBots.add(bot);
             } else if (serverType == ProtocolServerType.QUEUE) {
                 queueBots.add(bot);
             } else {
-                return TestResult.failure("Bot " + bot.getUsername() + " is on unexpected server type: " + serverType);
+                return TestResult.failure(
+                        "Bot " + bot.getUsername()
+                                + " is on unexpected server type: "
+                                + serverType
+                );
             }
         }
-        
-        if (lobbyBots.size() != softCap) 
-            return TestResult.failure("Expected " + softCap + " bots on lobby servers, but found " + lobbyBots.size());
-        
-        if (queueBots.size() != connectedBots.size() - softCap) 
-            return TestResult.failure("Expected " + (connectedBots.size() - softCap) + " bots in queue, but found " + queueBots.size());
-        
-        return TestResult.success("All bots are in expected servers: " + lobbyBots.size() + " in lobby, " + queueBots.size() + " in queue.");
+
+        if (lobbyBots.size() != softCap) {
+            return TestResult.failure(
+                    "Expected " + softCap
+                            + " bots on lobby servers, but found "
+                            + lobbyBots.size()
+            );
+        }
+
+        final int expectedQueueBots = connectedBots.size() - softCap;
+
+        if (queueBots.size() != expectedQueueBots) {
+            return TestResult.failure(
+                    "Expected " + expectedQueueBots
+                            + " bots in queue, but found "
+                            + queueBots.size()
+            );
+        }
+
+        return TestResult.success(
+                "All bots are in expected servers: "
+                        + lobbyBots.size()
+                        + " in lobby, "
+                        + queueBots.size()
+                        + " in queue."
+        );
     }
 }
