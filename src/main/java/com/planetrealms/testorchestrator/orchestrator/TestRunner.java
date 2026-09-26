@@ -20,17 +20,9 @@ public class TestRunner {
     private final @NotNull ProxyProbeClient proxyProbeClient;
     private final @NotNull BackendProbeClient backendProbeClient;
 
-    public @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> prepareConnectedBots(int amount) {
-        final List<MinecraftBot> bots = this.createBots(amount);
-        final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
-
-        return this.connectBotsSequentially(bots, runtimeConfig)
-                .thenApply(unused -> bots);
-    }
-
     public @NotNull CompletableFuture<@NotNull TestResult> runTest(
-            @NotNull TestExecution testExecution,
-            @NotNull List<@NotNull MinecraftBot> connectedBots
+            int index,
+            @NotNull TestExecution testExecution
     ) {
         final TestContext testContext = new TestContext(
                 appConfig,
@@ -40,37 +32,47 @@ public class TestRunner {
 
         final int requiredBots = testExecution.getRequirements().requiredBots();
 
-        if (connectedBots.size() < requiredBots) {
-            return CompletableFuture.completedFuture(
-                    TestResult.failure(
-                            "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
-                    )
-            );
-        }
+        return this.prepareConnectedBots(requiredBots, index)
+                .thenApply(connectedBots -> {
+                    if (connectedBots.size() < requiredBots) {
+                        return TestResult.failure(
+                                "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
+                        );
+                    }
 
-        final List<MinecraftBot> botsForTest = connectedBots.subList(0, requiredBots);
+                    try {
+                        final var result = testExecution.run(testContext, connectedBots);
+                        // cleanup bots after test execution
+                        connectedBots.forEach(bot -> bot.disconnect("Test completed").join());
+                        return result;
+                    } catch (Exception exception) {
+                        return TestResult.failure("Test threw exception: " + exception.getMessage());
+                    }
+                });
+    }
 
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                return testExecution.run(testContext, botsForTest);
-            } catch (Exception exception) {
-                return TestResult.failure("Test threw exception: " + exception.getMessage());
-            }
-        }).exceptionally(throwable ->
-                TestResult.failure("Failed before test execution: " + throwable.getMessage())
-        );
+    public @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> prepareConnectedBots(int amount, int index) {
+        final List<MinecraftBot> bots = this.createBots(amount, index);
+        final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
+
+        return this.connectBotsSequentially(bots, runtimeConfig)
+                .thenApply(_ -> bots);
     }
 
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
             @NotNull List<MinecraftBot> bots,
             @NotNull RuntimeConfig runtimeConfig
-            ) {
+    ) {
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
 
         for (MinecraftBot bot : bots) {
             chain = chain
-                    .thenCompose(unused -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
-                    .thenCompose(unused -> this.delay(3000));
+                    .thenCompose(_ -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
+                    .thenCompose(_ -> this.delay(3000))
+                    .exceptionally(exception -> {
+                        System.err.println("Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage());
+                        return null;
+                    });
         }
 
         return chain;
@@ -87,10 +89,10 @@ public class TestRunner {
         });
     }
 
-    private @NotNull List<MinecraftBot> createBots(int amount) {
+    private @NotNull List<MinecraftBot> createBots(int amount, int index) {
         final List<MinecraftBot> bots = new ArrayList<>();
         for (int i = 0; i < amount; i++) {
-            bots.add(new MinecraftBot("PR_BOT_" + i));
+            bots.add(new MinecraftBot("PR_BOT_" + index + "_" + i));
         }
         return bots;
     }

@@ -6,10 +6,11 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.logging.Logger;
 
 @UtilityClass
-public final class TestEnvironmentExporter {
-
+public final class EnvironmentVariablesExporter {
+    private static final Logger LOGGER = Logger.getLogger(EnvironmentVariablesExporter.class.getName());
     private static final String VARIABLES_DIRECTORY = "variables";
     private static final String OUTPUT_FILE_NAME = "test-environment";
 
@@ -39,9 +40,9 @@ public final class TestEnvironmentExporter {
 
         final String contents = """
                 test_mode=true
-
+                
                 test_proxy_events_exchange=%s
-
+                
                 test_soft_cap=%d
                 test_load_weight=%s
                 test_friend_weight=%s
@@ -54,9 +55,7 @@ public final class TestEnvironmentExporter {
                 social.planetMemberWeight()
         );
 
-        System.out.println(
-                "EXPORTING TEST ENVIRONMENT VARIABLES TO: " + output
-        );
+        LOGGER.info("Exporting test environment variables to: " + output);
 
         Files.writeString(output, contents);
     }

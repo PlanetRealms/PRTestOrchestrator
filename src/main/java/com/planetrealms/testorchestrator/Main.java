@@ -2,7 +2,7 @@ package com.planetrealms.testorchestrator;
 
 import com.planetrealms.testorchestrator.config.AppConfig;
 import com.planetrealms.testorchestrator.config.AppConfigLoader;
-import com.planetrealms.testorchestrator.config.TestEnvironmentExporter;
+import com.planetrealms.testorchestrator.config.EnvironmentVariablesExporter;
 import com.planetrealms.testorchestrator.orchestrator.TestRunner;
 import com.planetrealms.testorchestrator.orchestrator.TestSuite;
 import com.planetrealms.testorchestrator.probe.BackendProbeClient;
@@ -58,7 +58,7 @@ public final class Main {
 
     private static int exportEnvironment(AppConfig config) {
         try {
-            TestEnvironmentExporter.export(config);
+            EnvironmentVariablesExporter.export(config);
             return 0;
         } catch (Exception exception) {
             exception.printStackTrace(System.err);
@@ -93,6 +93,7 @@ public final class Main {
                     Main.class.getPackageName() + ".tests"
             );
 
+            // FIXME use this result to build a nice summary of the test results. Not sure whether a file or simple html web page is better??
             testSuite.runAllEnabled();
 
             return 0;

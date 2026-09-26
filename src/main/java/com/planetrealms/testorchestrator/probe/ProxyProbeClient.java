@@ -15,17 +15,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
-public final class ProxyProbeClient
-        extends AbstractProbeClient {
+public final class ProxyProbeClient extends AbstractProbeClient {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(ProxyProbeClient.class);
+    private static final Logger logger = LoggerFactory.getLogger(ProxyProbeClient.class);
 
     private static final long DEFAULT_POLL_INTERVAL_MILLIS = 500L;
 
