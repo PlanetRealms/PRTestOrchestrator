@@ -139,8 +139,12 @@ echo "==> Starting infrastructure"
 
 compose up -d --wait
 
-
 echo "==> Starting tests"
+
+REPORT_DIR="$ROOT_DIR/build/reports/tests"
+REPORT_PATH="$REPORT_DIR/test-report.html"
+
+mkdir -p "$REPORT_DIR"
 
 docker run \
     --rm \
@@ -151,9 +155,15 @@ docker run \
     --env PROXY_PORT=25565 \
     --env RABBITMQ_HOST=rabbitmq \
     --env RABBITMQ_PORT=5672 \
+    --env REPORT_DIR=/app/reports \
     --volume "$INFRA_DIR:$INFRA_DIR" \
+    --volume "$REPORT_DIR:/app/reports" \
     "$IMAGE_NAME" \
     run
+
+echo
+echo "==> Tests completed successfully"
+echo "Test report is available at: file://$REPORT_PATH"
 
 
 echo "==> Tests completed successfully"

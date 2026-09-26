@@ -8,6 +8,9 @@ import com.planetrealms.testorchestrator.orchestrator.TestSuite;
 import com.planetrealms.testorchestrator.probe.BackendProbeClient;
 import com.planetrealms.testorchestrator.probe.ProbeInfrastructure;
 import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
+import com.planetrealms.testorchestrator.report.HtmlReportGenerator;
+
+import java.nio.file.Path;
 
 public final class Main {
 
@@ -88,13 +91,15 @@ public final class Main {
             );
 
             final TestSuite testSuite = new TestSuite(testRunner);
+            testSuite.registerAllAnnotated(Main.class.getPackageName() + ".tests");
+            final var results = testSuite.runAllEnabled();
 
-            testSuite.registerAllAnnotated(
-                    Main.class.getPackageName() + ".tests"
-            );
-
-            // FIXME use this result to build a nice summary of the test results. Not sure whether a file or simple html web page is better??
-            testSuite.runAllEnabled();
+            try {
+                final Path reportPath = HtmlReportGenerator.generateReport(results);
+                System.out.println("📊 Test report generated: " + reportPath.toUri());
+            } catch (Exception reportException) {
+                System.err.println("⚠️ Failed to generate test report: " + reportException.getMessage());
+            }
 
             return 0;
         } catch (Exception exception) {
