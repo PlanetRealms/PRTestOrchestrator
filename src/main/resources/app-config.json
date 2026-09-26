@@ -17,7 +17,7 @@
   },
   "balancing": {
     "social": {
-      "softCap": 3,
+      "softCap": 1,
       "loadWeight": 2.0,
       "friendWeight": 4.0,
       "planetMemberWeight": 6.0

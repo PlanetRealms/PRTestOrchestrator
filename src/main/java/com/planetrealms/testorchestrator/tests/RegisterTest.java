@@ -17,7 +17,7 @@ import java.util.List;
 public class RegisterTest implements TestExecution {
 
     @Override
-    public @NotNull TestRequirements getRequirements() {
+    public @NotNull TestRequirements getRequirements(@NotNull TestContext testContext) {
         return TestRequirements.builder()
                 .requiredBots(1)
                 .build();

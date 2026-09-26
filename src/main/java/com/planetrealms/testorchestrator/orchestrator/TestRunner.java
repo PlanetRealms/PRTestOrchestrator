@@ -30,7 +30,7 @@ public class TestRunner {
                 backendProbeClient
         );
 
-        final int requiredBots = testExecution.getRequirements().requiredBots();
+        final int requiredBots = testExecution.getRequirements(testContext).requiredBots();
 
         return this.prepareConnectedBots(requiredBots, index)
                 .thenApply(connectedBots -> {
