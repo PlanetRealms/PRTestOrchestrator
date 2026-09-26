@@ -1,10 +1,8 @@
 package com.planetrealms.testorchestrator.orchestrator;
 
-import com.planetrealms.bots.MinecraftBot;
 import com.planetrealms.testorchestrator.test.LoggedTestResult;
 import com.planetrealms.testorchestrator.test.OrchestratedTest;
 import com.planetrealms.testorchestrator.test.TestExecution;
-import com.planetrealms.testorchestrator.test.TestResult;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -12,6 +10,7 @@ import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
 import org.reflections.util.ConfigurationBuilder;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +54,7 @@ public final class TestSuite {
 
                     try {
                         final TestExecution execution = (TestExecution) testClass.getDeclaredConstructor().newInstance();
-                        register(annotation, execution);
+                        this.register(annotation, execution);
                     } catch (ReflectiveOperationException exception) {
                         throw new IllegalStateException(
                                 "Failed to instantiate test class: " + testClass.getName(),
@@ -75,63 +74,16 @@ public final class TestSuite {
                 )
                 .toList();
 
-        if (enabledTests.isEmpty()) {
+        if (enabledTests.isEmpty())
             return List.of();
+
+        final List<LoggedTestResult> results = new ArrayList<>();
+        for (int i = 0; i < enabledTests.size(); i++) {
+            final RegisteredTest test = enabledTests.get(i);
+            final LoggedTestResult result = this.runAndLog(i, test).join();
+            results.add(result);
         }
 
-        final int maxRequiredBots = enabledTests.stream()
-                .mapToInt(test -> test.execution().getRequirements().requiredBots())
-                .max()
-                .orElse(0);
-
-        System.out.println(("▶ PREPARING BOTS [count=" + maxRequiredBots + "]").indent(2));
-
-        final List<MinecraftBot> connectedBots;
-        try {
-            connectedBots = testRunner.prepareConnectedBots(maxRequiredBots).join();
-        } catch (Exception exception) {
-            final String message = "Failed to prepare bots: " + exception.getMessage();
-            System.err.println("❌ FAILED   [bot-preparation] - " + message);
-
-            return enabledTests.stream()
-                    .map(test -> new LoggedTestResult(
-                            test.annotation().id(),
-                            test.annotation().priority(),
-                            TestResult.failure(message),
-                            System.nanoTime(),
-                            System.nanoTime()
-                    ))
-                    .toList();
-        }
-
-        List<LoggedTestResult> results;
-        try {
-            results = enabledTests.stream()
-                    .map(test -> {
-                        final String testId = test.annotation().id();
-                        final int priority = test.annotation().priority();
-
-                        System.out.println(("▶ STARTED [" + testId + "] [priority=" + priority + "]").indent(2));
-
-                        final long startedAt = System.nanoTime();
-                        return testRunner.runTest(test.execution(), connectedBots)
-                                .thenApply(result -> new LoggedTestResult(
-                                        testId,
-                                        priority,
-                                        result,
-                                        startedAt,
-                                        System.nanoTime()
-                                ));
-                    })
-                    .map(CompletableFuture::join)
-                    .toList();
-        } finally {
-            CompletableFuture.allOf(
-                    connectedBots.stream()
-                            .map(bot -> bot.disconnect("Test suite completed"))
-                            .toArray(CompletableFuture[]::new)
-            ).join();
-        }
         results.forEach(result -> {
             final var testId = result.testId();
             final int priority = result.priority();
@@ -149,9 +101,9 @@ public final class TestSuite {
         return results;
     }
 
-    private @NotNull CompletableFuture<@NotNull TestResult> runAndLog(
-            @NotNull RegisteredTest test,
-            @NotNull List<@NotNull MinecraftBot> connectedBots
+    private @NotNull CompletableFuture<@NotNull LoggedTestResult> runAndLog(
+            int index,
+            @NotNull RegisteredTest test
     ) {
         final String testId = test.annotation().id();
         final int priority = test.annotation().priority();
@@ -159,17 +111,13 @@ public final class TestSuite {
         System.out.println(("▶ STARTED [" + testId + "] [priority=" + priority + "]").indent(2));
 
         final long startedAt = System.nanoTime();
-        return testRunner.runTest(test.execution(), connectedBots)
-                .thenApply(result -> {
-                    final long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
-
-                    if (result.success()) {
-                        System.out.println("✅ PASSED   [" + testId + "] [priority=" + priority + "] in " + durationMs + " ms - " + result.message());
-                    } else {
-                        System.err.println("❌ FAILED   [" + testId + "] [priority=" + priority + "] in " + durationMs + " ms - " + result.message());
-                    }
-
-                    return result;
-                });
+        return testRunner.runTest(index, test.execution())
+                .thenApply(result -> new LoggedTestResult(
+                        testId,
+                        priority,
+                        result,
+                        startedAt,
+                        System.nanoTime()
+                ));
     }
 }

@@ -1,0 +1,54 @@
+{
+  "network": {
+    "name": "pr_test",
+    "proxy_port": 25465,
+    "velocity_memory_mb": 2048
+  },
+  "queue": {
+    "port": 30016
+  },
+  "auth": {
+    "port": 30017
+  },
+  "servers": {
+    "lobby": {
+      "instances": 1,
+      "port_start": 26000,
+      "memory_mb": 4044,
+      "minecraft_version": "1.21.11"
+    },
+    "planets": {
+      "instances": 1,
+      "port_start": 27000,
+      "memory_mb": 4048,
+      "minecraft_version": "1.21.11"
+    },
+    "nether": {
+      "instances": 1,
+      "port_start": 28000,
+      "memory_mb": 4048,
+      "minecraft_version": "1.21.11"
+    }
+  },
+  "infrastructure": {
+    "rabbitmq": {
+      "port": 5673,
+      "management_port": 15673
+    },
+    "mongodb": {
+      "port": 27018,
+      "database": "planetrealms",
+      "non_avx": false
+    },
+    "redis": {
+      "port": 6380
+    },
+    "mysql": {
+      "port": 3307,
+      "database": "planetrealms"
+    }
+  },
+  "resourcepack": {
+    "url": "http://localhost:8090/PR_PACK.zip"
+  }
+}
