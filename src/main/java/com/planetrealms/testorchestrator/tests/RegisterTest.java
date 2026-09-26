@@ -34,23 +34,25 @@ public class RegisterTest implements TestExecution {
                 );
             }
 
-            bot.sendCommand("register 17Oe0SY7Gkid 17Oe0SY7Gkid");
-
-            final boolean isOnDifferentServer = testContext.proxyProbeClient().awaitPlayerServer(
+            final var isOnDifferentServerFuture = testContext.proxyProbeClient().awaitPlayerServer(
                     bot.getUsername(),
                     proxyServer -> proxyServer.serverType() != ProtocolServerType.AUTH,
                     Duration.ofSeconds(5)
-            ).join();
+            );
+            bot.sendCommand("register 17Oe0SY7Gkid 17Oe0SY7Gkid");
+
+            final boolean isOnDifferentServer = isOnDifferentServerFuture.join();
+            final ProxyServer newServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
 
             if (!isOnDifferentServer) {
                 return TestResult.failure(
-                        "Bot did not move to a different server after registration."
+                        "Bot did not move to a different server after registration. Previous server: " + currentServer.serverId() + ", Current server: " + (newServer != null ? newServer.serverId() : "null")
                 );
             }
         }
 
         return TestResult.success(
-                "Bot successfully connected to the server and was found on the server."
+                "Bots successfully registered and moved to a different server after registration."
         );
     }
 }
