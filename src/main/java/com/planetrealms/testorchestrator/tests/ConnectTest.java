@@ -11,11 +11,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@OrchestratedTest(id = "bots-can-connect")
-public class CanConnectTest implements TestExecution {
+@OrchestratedTest(id = "can-connect", priority = 0)
+public class ConnectTest implements TestExecution {
 
     @Override
-    public @NotNull TestRequirements getRequirements() {
+    public @NotNull TestRequirements getRequirements(@NotNull TestContext testContext) {
         return TestRequirements.builder()
                 .requiredBots(1)
                 .build();

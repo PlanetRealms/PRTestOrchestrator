@@ -11,6 +11,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 public @interface OrchestratedTest {
     @NotNull String id();
+    // FIXME move away from this system, I don't like it because I need to know what the last priority was.
     int priority() default 0;
     boolean enabled() default true;
 }

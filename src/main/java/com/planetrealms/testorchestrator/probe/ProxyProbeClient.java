@@ -2,11 +2,8 @@ package com.planetrealms.testorchestrator.probe;
 
 
 import com.planetrealms.protocol.server.ProtocolServerType;
-import com.planetrealms.testevents.proxy.PlayerQueueStatus;
 import com.planetrealms.testevents.proxy.ProxyServer;
-import com.planetrealms.testevents.proxy.impl.GetPlayerQueueStatusEvent;
 import com.planetrealms.testevents.proxy.impl.GetPlayerServerEvent;
-import com.planetrealms.testevents.proxy.impl.GetRegisteredServersEvent;
 import com.planetrealms.testevents.proxy.impl.SendPlayerToServerEvent;
 import com.planetrealms.testorchestrator.config.AppConfig;
 import org.jetbrains.annotations.NotNull;
@@ -15,17 +12,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
-public final class ProxyProbeClient
-        extends AbstractProbeClient {
+public final class ProxyProbeClient extends AbstractProbeClient {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(ProxyProbeClient.class);
+    private static final Logger logger = LoggerFactory.getLogger(ProxyProbeClient.class);
 
     private static final long DEFAULT_POLL_INTERVAL_MILLIS = 500L;
 
@@ -105,74 +98,14 @@ public final class ProxyProbeClient
         }
     }
 
-    public @NotNull CompletableFuture<PlayerQueueStatus> getPlayerQueueStatus(
-            @NotNull String username
-    ) {
-        try {
-            return infrastructure.proxyEventBus()
-                    .postToServerAndWaitForResponse(
-                            new GetPlayerQueueStatusEvent(
-                                    orchestratorId(),
-                                    username
-                            ),
-                            targetProxyId()
-                    )
-                    .exceptionally(throwable -> {
-                        logger.error(
-                                "Failed to get queue status for '{}'",
-                                username,
-                                throwable
-                        );
-                        return null;
-                    });
-        } catch (Exception exception) {
-            return CompletableFuture.failedFuture(
-                    new RuntimeException(
-                            "Failed to get queue status for '"
-                                    + username
-                                    + "'",
-                            exception
-                    )
-            );
-        }
-    }
-
-    public @NotNull CompletableFuture<Set<String>> getRegisteredServers() {
-        try {
-            return infrastructure.proxyEventBus()
-                    .postToServerAndWaitForResponse(
-                            new GetRegisteredServersEvent(
-                                    orchestratorId()
-                            ),
-                            targetProxyId()
-                    )
-                    .exceptionally(throwable -> {
-                        logger.error(
-                                "Failed to get registered proxy servers",
-                                throwable
-                        );
-                        return null;
-                    });
-        } catch (Exception exception) {
-            return CompletableFuture.failedFuture(
-                    new RuntimeException(
-                            "Failed to get registered proxy servers",
-                            exception
-                    )
-            );
-        }
-    }
-
     public @NotNull CompletableFuture<Boolean> awaitPlayerServer(
             @NotNull String username,
             @NotNull Predicate<ProxyServer> condition,
             @NotNull Duration timeout
     ) {
-        long deadline =
-                System.nanoTime()
-                        + timeout.toNanos();
+        final long deadline = System.nanoTime() + timeout.toNanos();
 
-        return pollPlayerServer(
+        return this.pollPlayerServer(
                 username,
                 condition,
                 deadline
@@ -184,15 +117,13 @@ public final class ProxyProbeClient
             @NotNull Predicate<ProxyServer> condition,
             long deadline
     ) {
-        return findPlayerServer(username)
+        return this.findPlayerServer(username)
                 .thenCompose(server -> {
-                    if (server != null && condition.test(server)) {
+                    if (server != null && condition.test(server)) 
                         return CompletableFuture.completedFuture(true);
-                    }
 
-                    if (System.nanoTime() >= deadline) {
+                    if (System.nanoTime() >= deadline) 
                         return CompletableFuture.completedFuture(false);
-                    }
 
                     return CompletableFuture
                             .runAsync(
@@ -211,28 +142,6 @@ public final class ProxyProbeClient
                                     )
                             );
                 });
-    }
-
-    public @NotNull CompletableFuture<Boolean> awaitPlayerLeavesLimbo(
-            @NotNull String username,
-            @NotNull Duration timeout
-    ) {
-        return awaitPlayerServer(
-                username,
-                server -> !server.protocolData().serverId().equalsIgnoreCase("limbo"),
-                timeout
-        );
-    }
-
-    public @NotNull CompletableFuture<Boolean> awaitPlayerEntersLimbo(
-            @NotNull String username,
-            @NotNull Duration timeout
-    ) {
-        return awaitPlayerServer(
-                username,
-                server -> server.protocolData().serverId().equalsIgnoreCase("limbo"),
-                timeout
-        );
     }
 
     private @NotNull String orchestratorId() {

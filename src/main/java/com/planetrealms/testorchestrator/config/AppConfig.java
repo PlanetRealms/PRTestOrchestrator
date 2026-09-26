@@ -3,21 +3,17 @@ package com.planetrealms.testorchestrator.config;
 import org.jetbrains.annotations.NotNull;
 
 public record AppConfig(
-        @NotNull TopologyConfig topology,
-        @NotNull RabbitMqConfig rabbitMq
+        @NotNull PathsConfig paths,
+        @NotNull RabbitMqConfig rabbitMq,
+        @NotNull BalancingConfig balancing
 ) {
 
-    public record TopologyConfig(
-            @NotNull String proxyHost,
-            int proxyPort
+    public record PathsConfig(
+            @NotNull String infraDirectory
     ) {
     }
 
     public record RabbitMqConfig(
-            @NotNull String username,
-            @NotNull String password,
-            @NotNull String host,
-            int port,
             @NotNull ExchangesConfig exchanges,
             @NotNull OrchestratorConfig orchestrator
     ) {
@@ -35,6 +31,19 @@ public record AppConfig(
             @NotNull String backendQueueSuffix,
             @NotNull String proxyQueueSuffix,
             @NotNull String targetProxyServerId
+    ) {
+    }
+
+    public record BalancingConfig(
+            @NotNull SocialBalancingConfig social
+    ) {
+    }
+
+    public record SocialBalancingConfig(
+            int softCap,
+            double loadWeight,
+            double friendWeight,
+            double planetMemberWeight
     ) {
     }
 }

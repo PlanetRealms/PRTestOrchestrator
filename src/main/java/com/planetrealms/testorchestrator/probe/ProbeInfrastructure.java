@@ -1,5 +1,6 @@
 package com.planetrealms.testorchestrator.probe;
 
+import com.planetrealms.testorchestrator.config.RuntimeConfig;
 import com.rabbitmq.client.Channel;
 import com.planetrealms.event.EventSubscription;
 import com.planetrealms.event.bus.EventBus;
@@ -28,14 +29,15 @@ public final class ProbeInfrastructure implements AutoCloseable {
     }
 
     public void initialize() throws Exception {
-        final AppConfig.RabbitMqConfig rabbitMq = appConfig.rabbitMq();
-        final AppConfig.OrchestratorConfig orchestrator = rabbitMq.orchestrator();
+        final AppConfig.RabbitMqConfig rabbitMqConf = appConfig.rabbitMq();
 
+        final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
+        
         this.rabbitManager = new RabbitManager(
-                rabbitMq.username(),
-                rabbitMq.password(),
-                rabbitMq.host(),
-                rabbitMq.port(),
+                runtimeConfig.rabbitMqUsername(),
+                runtimeConfig.rabbitMqPassword(),
+                runtimeConfig.rabbitMqHost(),
+                runtimeConfig.rabbitMqPort(),
                 () -> System.err.println("RabbitMQ connection for test orchestrator was shut down")
         );
         this.rabbitManager.initializeConnection();
@@ -63,10 +65,11 @@ public final class ProbeInfrastructure implements AutoCloseable {
         final Channel backendChannel = rabbitManager.createChannel();
         final Channel proxyChannel = rabbitManager.createChannel();
 
+        final AppConfig.OrchestratorConfig orchestrator = rabbitMqConf.orchestrator();
         final String instanceId = orchestrator.instanceId();
 
         this.backendEventBus = new RabbitEventBus<>(
-                rabbitMq.exchanges().backendEventsExchange(),
+                rabbitMqConf.exchanges().backendEventsExchange(),
                 JsonUtils.GSON,
                 backendChannel,
                 instanceId,
@@ -75,7 +78,7 @@ public final class ProbeInfrastructure implements AutoCloseable {
         );
 
         this.proxyEventBus = new RabbitEventBus<>(
-                rabbitMq.exchanges().proxyEventsExchange(),
+                rabbitMqConf.exchanges().proxyEventsExchange(),
                 JsonUtils.GSON,
                 proxyChannel,
                 instanceId,
@@ -88,7 +91,7 @@ public final class ProbeInfrastructure implements AutoCloseable {
 
         rabbitManager.declareAndBindEphemeralQueue(
                 backendQueue,
-                rabbitMq.exchanges().backendEventsExchange(),
+                rabbitMqConf.exchanges().backendEventsExchange(),
                 orchestrator.queueTtlMillis(),
                 RabbitEventBus.BROADCAST_KEY,
                 instanceId,
@@ -98,7 +101,7 @@ public final class ProbeInfrastructure implements AutoCloseable {
 
         rabbitManager.declareAndBindEphemeralQueue(
                 proxyQueue,
-                rabbitMq.exchanges().proxyEventsExchange(),
+                rabbitMqConf.exchanges().proxyEventsExchange(),
                 orchestrator.queueTtlMillis(),
                 RabbitEventBus.BROADCAST_KEY,
                 instanceId,
