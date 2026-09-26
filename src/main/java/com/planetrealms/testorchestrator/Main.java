@@ -8,6 +8,9 @@ import com.planetrealms.testorchestrator.orchestrator.TestSuite;
 import com.planetrealms.testorchestrator.probe.BackendProbeClient;
 import com.planetrealms.testorchestrator.probe.ProbeInfrastructure;
 import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
+import com.planetrealms.testorchestrator.report.HtmlReportGenerator;
+
+import java.nio.file.Path;
 
 public final class Main {
 
@@ -92,10 +95,7 @@ public final class Main {
             final var results = testSuite.runAllEnabled();
 
             try {
-                final java.nio.file.Path reportPath = com.planetrealms.testorchestrator.report.HtmlReportGenerator.generateReport(
-                        results,
-                        java.nio.file.Path.of("build", "reports", "bot-test-summary.html")
-                );
+                final Path reportPath = HtmlReportGenerator.generateReport(results);
                 System.out.println("📊 Test report generated: " + reportPath.toUri());
             } catch (Exception reportException) {
                 System.err.println("⚠️ Failed to generate test report: " + reportException.getMessage());

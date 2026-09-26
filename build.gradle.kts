@@ -54,3 +54,10 @@ application {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
+
+tasks.withType<JavaExec>().configureEach {
+    systemProperty(
+        "pr.reportDir",
+        layout.buildDirectory.dir("reports/tests").get().asFile.absolutePath
+    )
+}
