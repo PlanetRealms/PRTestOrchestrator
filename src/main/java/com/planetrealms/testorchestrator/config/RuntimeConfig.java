@@ -1,5 +1,6 @@
 package com.planetrealms.testorchestrator.config;
 
+import io.github.cdimascio.dotenv.Dotenv;
 import org.jetbrains.annotations.NotNull;
 
 public record RuntimeConfig(
@@ -11,27 +12,50 @@ public record RuntimeConfig(
         @NotNull String rabbitMqPassword
 ) {
 
-    // FIXME ALLOW TO RUN THIS LOCALLY WITHOUT REQUIRING ENVIRONMENT VARIABLES
+    private static final Dotenv DOTENV = Dotenv.configure()
+            .ignoreIfMissing()
+            .ignoreIfMalformed()
+            .load();
+
     public static @NotNull RuntimeConfig fromEnvironment() {
         return new RuntimeConfig(
-                require("PROXY_HOST"),
-                Integer.parseInt(require("PROXY_PORT")),
-                require("RABBITMQ_HOST"),
-                Integer.parseInt(require("RABBITMQ_PORT")),
-                require("RABBITMQ_USER"),
-                require("RABBITMQ_PASSWORD")
+                required("PROXY_HOST"),
+                integer("PROXY_PORT"),
+                required("RABBITMQ_HOST"),
+                integer("RABBITMQ_PORT"),
+                required("RABBITMQ_USER"),
+                required("RABBITMQ_PASSWORD")
         );
     }
 
-    private static @NotNull String require(@NotNull String name) {
-        final String value = System.getenv(name);
+    private static @NotNull String required(String name) {
+        String value = System.getenv(name);
+
+        if (value == null || value.isBlank()) {
+            value = DOTENV.get(name);
+        }
 
         if (value == null || value.isBlank()) {
             throw new IllegalStateException(
-                    "Missing required environment variable: " + name
+                    "Missing configuration value: " + name
+                            + System.lineSeparator()
+                            + "Set it as an environment variable or in .env"
             );
         }
 
         return value;
+    }
+
+    private static int integer(String name) {
+        String value = required(name);
+
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException(
+                    "Configuration value " + name + " must be an integer, got: " + value,
+                    e
+            );
+        }
     }
 }
