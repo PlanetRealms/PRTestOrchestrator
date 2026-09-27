@@ -91,8 +91,8 @@ public final class Main {
             );
 
             final TestSuite testSuite = new TestSuite(testRunner);
-            testSuite.registerAllAnnotated(Main.class.getPackageName() + ".tests");
-            final var results = testSuite.runAllEnabled();
+            testSuite.registerAll();
+            final var results = testSuite.runAll();
 
             try {
                 final Path reportPath = HtmlReportGenerator.generateReport(results);

@@ -4,7 +4,6 @@ import com.planetrealms.bots.MinecraftBot;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.testevents.proxy.ProxyServer;
 import com.planetrealms.testorchestrator.orchestrator.TestContext;
-import com.planetrealms.testorchestrator.test.OrchestratedTest;
 import com.planetrealms.testorchestrator.test.TestExecution;
 import com.planetrealms.testorchestrator.test.TestRequirements;
 import com.planetrealms.testorchestrator.test.TestResult;
@@ -13,7 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Duration;
 import java.util.List;
 
-@OrchestratedTest(id = "can-register", priority = 1)
 public class RegisterTest implements TestExecution {
 
     @Override

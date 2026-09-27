@@ -3,7 +3,6 @@ package com.planetrealms.testorchestrator.tests;
 import com.planetrealms.bots.MinecraftBot;
 import com.planetrealms.testevents.proxy.ProxyServer;
 import com.planetrealms.testorchestrator.orchestrator.TestContext;
-import com.planetrealms.testorchestrator.test.OrchestratedTest;
 import com.planetrealms.testorchestrator.test.TestExecution;
 import com.planetrealms.testorchestrator.test.TestRequirements;
 import com.planetrealms.testorchestrator.test.TestResult;
@@ -11,7 +10,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@OrchestratedTest(id = "can-connect", priority = 0)
 public class ConnectTest implements TestExecution {
 
     @Override

@@ -3,213 +3,432 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bot Test Results Summary</title>
+    <title>Test Report</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --border-color: #334155;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --pass-color: #10b981;
-            --pass-bg: rgba(16, 185, 129, 0.15);
-            --fail-color: #ef4444;
-            --fail-bg: rgba(239, 68, 68, 0.15);
-            --accent-blue: #3b82f6;
+            color-scheme: light dark;
+            --bg: #ffffff;
+            --surface: #f8f9fa;
+            --surface-hover: #f3f4f6;
+            --border: #d8dce1;
+            --border-strong: #b8bec7;
+            --text: #202124;
+            --muted: #666b73;
+            --pass: #188038;
+            --pass-soft: #e6f4ea;
+            --fail: #c5221f;
+            --fail-soft: #fce8e6;
+            --input-bg: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #15171a;
+                --surface: #1e2125;
+                --surface-hover: #25292e;
+                --border: #353a40;
+                --border-strong: #50565e;
+                --text: #e8eaed;
+                --muted: #a8adb5;
+                --pass: #81c995;
+                --pass-soft: #193b25;
+                --fail: #f28b82;
+                --fail-soft: #481d1b;
+                --input-bg: #1b1e22;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
             margin: 0;
-            padding: 2rem;
-            line-height: 1.5;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
         }
 
-        .container {
-            max-width: 1200px;
+        .page {
+            width: min(1500px, 100%);
             margin: 0 auto;
+            padding: 22px 28px 40px;
         }
 
         header {
-            margin-bottom: 2rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1rem;
             display: flex;
+            align-items: baseline;
             justify-content: space-between;
-            align-items: center;
+            gap: 24px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-strong);
         }
 
         h1 {
             margin: 0;
-            font-size: 1.875rem;
-            font-weight: 700;
-            color: var(--text-primary);
+            font-size: 24px;
+            line-height: 1.2;
+            font-weight: 600;
         }
 
-        .timestamp {
-            color: var(--text-secondary);
-            font-size: 0.875rem;
+        .generated {
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
         }
 
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .metric-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
-            padding: 1.25rem;
+        .summary {
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
+            align-items: stretch;
+            margin: 14px 0 18px;
+            border: 1px solid var(--border);
+            background: var(--surface);
         }
 
-        .metric-label {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.5rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .summary-status,
+        .summary-item {
+            min-width: 112px;
+            padding: 9px 14px;
+            border-right: 1px solid var(--border);
         }
 
-        .metric-value {
-            font-size: 1.75rem;
+        .summary-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-weight: 700;
         }
 
-        .metric-value.passed { color: var(--pass-color); }
-        .metric-value.failed { color: var(--fail-color); }
+        .summary-status.success {
+            color: var(--pass);
+            background: var(--pass-soft);
+        }
 
-        .results-section {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
-            overflow: hidden;
+        .summary-status.failed {
+            color: var(--fail);
+            background: var(--fail-soft);
+        }
+
+        .summary-status.neutral {
+            color: var(--muted);
+        }
+
+        .summary-label {
+            display: block;
+            margin-bottom: 1px;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .035em;
+        }
+
+        .summary-value {
+            font-size: 15px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-value.pass {
+            color: var(--pass);
+        }
+
+        .summary-value.fail {
+            color: var(--fail);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 8px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-button,
+        .search {
+            height: 30px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            border-radius: 3px;
+            font: inherit;
+        }
+
+        .filter-button {
+            padding: 0 10px;
+            cursor: pointer;
+        }
+
+        .filter-button:hover,
+        .filter-button.active {
+            background: var(--surface-hover);
+            border-color: var(--border-strong);
+        }
+
+        .filter-button.active {
+            font-weight: 600;
+        }
+
+        .search {
+            width: min(320px, 38vw);
+            padding: 0 9px;
+            outline: none;
+        }
+
+        .search:focus {
+            border-color: var(--border-strong);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
         }
 
         table {
             width: 100%;
+            min-width: 760px;
             border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th,
+        td {
             text-align: left;
+            border-bottom: 1px solid var(--border);
         }
 
         th {
-            background-color: rgba(15, 23, 42, 0.5);
-            padding: 1rem;
-            font-size: 0.875rem;
-            color: var(--text-secondary);
+            padding: 7px 10px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 1px solid var(--border-color);
+            letter-spacing: .035em;
+            white-space: nowrap;
         }
 
         td {
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
+            padding: 7px 10px;
             vertical-align: top;
-            font-size: 0.9375rem;
         }
 
-        tr:last-child td {
-            border-bottom: none;
+        tbody tr:last-child td {
+            border-bottom: 0;
         }
 
-        .badge {
+        tbody tr:hover td {
+            background: var(--surface-hover);
+        }
+
+        tbody tr.failed td {
+            background: color-mix(in srgb, var(--fail-soft) 45%, transparent);
+        }
+
+        tbody tr.failed:hover td {
+            background: color-mix(in srgb, var(--fail-soft) 70%, transparent);
+        }
+
+        .status-column {
+            width: 92px;
+        }
+
+        .test-column {
+            width: 28%;
+        }
+
+        .duration-column {
+            width: 105px;
+        }
+
+        .status-cell {
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-cell.passed {
+            color: var(--pass);
+        }
+
+        .status-cell.failed {
+            color: var(--fail);
+        }
+
+        .status-dot {
             display: inline-block;
-            padding: 0.25rem 0.625rem;
-            border-radius: 0.375rem;
-            font-size: 0.75rem;
+            width: 7px;
+            height: 7px;
+            margin-right: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            vertical-align: 1px;
+        }
+
+        .test-name,
+        .duration {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12px;
+        }
+
+        .test-name {
             font-weight: 600;
-            text-transform: uppercase;
+            overflow-wrap: anywhere;
         }
 
-        .badge-passed {
-            background-color: var(--pass-bg);
-            color: var(--pass-color);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-        }
-
-        .badge-failed {
-            background-color: var(--fail-bg);
-            color: var(--fail-color);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .test-id {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-weight: 600;
-            color: var(--text-primary);
+        .duration {
+            color: var(--muted);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .message {
-            color: var(--text-secondary);
-            word-break: break-word;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
         }
 
-        .message-error {
-            color: #fca5a5;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.875rem;
-            background: rgba(239, 68, 68, 0.1);
-            padding: 0.5rem;
-            border-radius: 0.25rem;
-            margin-top: 0.25rem;
+        .failure-message {
+            color: var(--fail);
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12px;
+        }
+
+        .empty {
+            padding: 22px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .page {
+                padding: 16px;
+            }
+
+            header {
+                display: block;
+            }
+
+            .generated {
+                margin-top: 4px;
+                white-space: normal;
+            }
+
+            .summary-item,
+            .summary-status {
+                flex: 1 1 33%;
+                min-width: 100px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search {
+                width: 100%;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div>
-                <h1>Bot Test Results</h1>
-            </div>
-            <div class="timestamp">Generated at {{GENERATION_TIMESTAMP}}</div>
-        </header>
+<div class="page">
+    <header>
+        <h1>Test Report</h1>
+        <div class="generated">Generated {{GENERATION_TIMESTAMP}}</div>
+    </header>
 
-        <div class="metrics-grid">
-            <div class="metric-card">
-                <span class="metric-label">Total Tests</span>
-                <span class="metric-value">{{TOTAL_TESTS}}</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Passed</span>
-                <span class="metric-value passed">{{PASSED_TESTS}}</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Failed</span>
-                <span class="metric-value failed">{{FAILED_TESTS}}</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Pass Rate</span>
-                <span class="metric-value">{{PASS_RATE}}%</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Total Duration</span>
-                <span class="metric-value">{{TOTAL_DURATION}}</span>
-            </div>
+    <section class="summary" aria-label="Test summary">
+        <div class="summary-status {{OVERALL_STATUS_CLASS}}">{{OVERALL_STATUS}}</div>
+        <div class="summary-item">
+            <span class="summary-label">Tests</span>
+            <span class="summary-value">{{TOTAL_TESTS}}</span>
         </div>
+        <div class="summary-item">
+            <span class="summary-label">Passed</span>
+            <span class="summary-value pass">{{PASSED_TESTS}}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Failed</span>
+            <span class="summary-value fail">{{FAILED_TESTS}}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Success rate</span>
+            <span class="summary-value">{{PASS_RATE}}%</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Duration</span>
+            <span class="summary-value">{{TOTAL_DURATION}}</span>
+        </div>
+    </section>
 
-        <div class="results-section">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 100px;">Status</th>
-                        <th>Test ID</th>
-                        <th style="width: 90px;">Priority</th>
-                        <th style="width: 120px;">Duration</th>
-                        <th>Message</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{TEST_TABLE_ROWS}}
-                </tbody>
-            </table>
+    <div class="toolbar">
+        <div class="toolbar-left" role="group" aria-label="Filter tests">
+            <button class="filter-button active" type="button" data-filter="all">All</button>
+            <button class="filter-button" type="button" data-filter="failed">Failed</button>
+            <button class="filter-button" type="button" data-filter="passed">Passed</button>
         </div>
+        <input id="search" class="search" type="search" placeholder="Filter tests or messages…" aria-label="Filter tests or messages">
     </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th class="status-column">Status</th>
+                <th class="test-column">Test</th>
+                <th class="duration-column">Duration</th>
+                <th>Message</th>
+            </tr>
+            </thead>
+            <tbody id="results-body">
+            {{TEST_TABLE_ROWS}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const rows = Array.from(document.querySelectorAll('.test-row'));
+        const buttons = Array.from(document.querySelectorAll('[data-filter]'));
+        const search = document.getElementById('search');
+        let statusFilter = 'all';
+
+        const applyFilters = () => {
+            const query = search.value.trim().toLowerCase();
+
+            for (const row of rows) {
+                const matchesStatus = statusFilter === 'all' || row.dataset.status === statusFilter;
+                const matchesSearch = query.length === 0 || row.textContent.toLowerCase().includes(query);
+                row.classList.toggle('hidden', !matchesStatus || !matchesSearch);
+            }
+        };
+
+        for (const button of buttons) {
+            button.addEventListener('click', () => {
+                statusFilter = button.dataset.filter;
+                for (const other of buttons)
+                    other.classList.toggle('active', other === button);
+                applyFilters();
+            });
+        }
+
+        search.addEventListener('input', applyFilters);
+    })();
+</script>
 </body>
 </html>

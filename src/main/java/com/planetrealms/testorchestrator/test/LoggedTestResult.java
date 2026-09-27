@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
  * @param startedAt In nanoseconds, the time when the test started execution.
  * @param endedAt In nanoseconds, the time when the test finished execution.
  */
-public record LoggedTestResult(@NotNull String testId, int priority, @NotNull TestResult result, long startedAt, long endedAt) {
+public record LoggedTestResult(@NotNull String testId, @NotNull TestResult result, long startedAt, long endedAt) {
     
     public long getDurationNanos() {
         return endedAt - startedAt;

@@ -4,7 +4,6 @@ import com.planetrealms.bots.MinecraftBot;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.testevents.proxy.ProxyServer;
 import com.planetrealms.testorchestrator.orchestrator.TestContext;
-import com.planetrealms.testorchestrator.test.OrchestratedTest;
 import com.planetrealms.testorchestrator.test.TestRequirements;
 import com.planetrealms.testorchestrator.test.TestResult;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +15,6 @@ import java.util.List;
 //  If there are 2 lobby servers and soft cap is 3, then 6 players should be
 //  allowed in lobbies, not just 3.
 //  Maybe create multiple config files and test all of them?
-@OrchestratedTest(id = "queue-holds-players", priority = 2)
 public class QueueHoldsPlayersTest extends RegisterTest {
 
     final List<MinecraftBot> lobbyBots = new ArrayList<>();
