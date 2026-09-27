@@ -14,14 +14,14 @@ public final class BackendProbeClient extends AbstractProbeClient {
     }
 
     public void post(@NotNull RabbitEvent event) {
-        infrastructure.backendEventBus().post(event);
+        infrastructure.getBackendEventBus().post(event);
     }
 
     public void postToServer(@NotNull RabbitEvent event, @NotNull String targetServerId) {
-        infrastructure.backendEventBus().postToServer(event, targetServerId);
+        infrastructure.getBackendEventBus().postToServer(event, targetServerId);
     }
 
     public void postToGroup(@NotNull RabbitEvent event, @NotNull String groupName) {
-        infrastructure.backendEventBus().postToGroup(event, groupName);
+        infrastructure.getBackendEventBus().postToGroup(event, groupName);
     }
 }

@@ -12,15 +12,18 @@ import com.planetrealms.event.registry.EventRegistry;
 import com.planetrealms.event.registry.SimpleEventRegistry;
 import com.planetrealms.testorchestrator.config.AppConfig;
 import com.planetrealms.testorchestrator.util.JsonUtils;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+@Getter
 public final class ProbeInfrastructure implements AutoCloseable {
     private final @NotNull AppConfig appConfig;
 
+    @Getter(AccessLevel.NONE)
     private RabbitManager rabbitManager;
     private EventRegistry<RabbitEvent> localEventRegistry;
     private EventBus<RabbitEvent> localEventBus;
-
     private RabbitEventBus<RabbitEvent> backendEventBus;
     private RabbitEventBus<RabbitEvent> proxyEventBus;
 
@@ -110,22 +113,6 @@ public final class ProbeInfrastructure implements AutoCloseable {
 
         backendEventBus.startListening(backendQueue);
         proxyEventBus.startListening(proxyQueue);
-    }
-
-    public @NotNull RabbitEventBus<RabbitEvent> backendEventBus() {
-        return backendEventBus;
-    }
-
-    public @NotNull RabbitEventBus<RabbitEvent> proxyEventBus() {
-        return proxyEventBus;
-    }
-
-    public @NotNull EventRegistry<RabbitEvent> localEventRegistry() {
-        return localEventRegistry;
-    }
-
-    public @NotNull EventBus<RabbitEvent> localEventBus() {
-        return localEventBus;
     }
 
     @Override

@@ -34,7 +34,7 @@ public final class ProxyProbeClient extends AbstractProbeClient {
             @NotNull ProtocolServerType serverType
     ) {
         try {
-            return infrastructure.proxyEventBus()
+            return infrastructure.getProxyEventBus()
                     .postToServerAndWaitForResponse(
                             new SendPlayerToServerEvent(
                                     orchestratorId(),
@@ -70,7 +70,7 @@ public final class ProxyProbeClient extends AbstractProbeClient {
             @NotNull String username
     ) {
         try {
-            return infrastructure.proxyEventBus()
+            return infrastructure.getProxyEventBus()
                     .postToServerAndWaitForResponse(
                             new GetPlayerServerEvent(
                                     orchestratorId(),
