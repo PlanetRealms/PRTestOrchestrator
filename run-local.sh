@@ -17,4 +17,4 @@ echo "==> Building application"
 
 echo "==> Starting application"
 
-exec ./gradlew run
+exec ./gradlew run --args="run"
