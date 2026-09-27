@@ -11,6 +11,7 @@ public record RuntimeConfig(
         @NotNull String rabbitMqPassword
 ) {
 
+    // FIXME ALLOW TO RUN THIS LOCALLY WITHOUT REQUIRING ENVIRONMENT VARIABLES
     public static @NotNull RuntimeConfig fromEnvironment() {
         return new RuntimeConfig(
                 require("PROXY_HOST"),
