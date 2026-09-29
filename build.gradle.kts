@@ -1,6 +1,7 @@
 plugins {
     `java-library`
     application
+    id("com.planetrealms.java-conventions") version "1.0.0"
     id("io.freefair.lombok") version "9.5.0"
     id("com.gradleup.shadow") version "9.1.0"
 }
@@ -23,7 +24,7 @@ dependencies {
     implementation("com.rabbitmq:amqp-client:5.34.0")
     implementation("com.google.code.gson:gson:2.14.0")
     implementation("org.slf4j:slf4j-api:2.0.18")
-    
+
     // from /libs folder
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
