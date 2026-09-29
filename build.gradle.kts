@@ -1,7 +1,7 @@
 plugins {
     `java-library`
     application
-    id("com.planetrealms.java-conventions") version "1.0.0"
+    id("com.planetrealms.java-conventions") version "1.1.0"
     id("io.freefair.lombok") version "9.5.0"
     id("com.gradleup.shadow") version "9.1.0"
 }
