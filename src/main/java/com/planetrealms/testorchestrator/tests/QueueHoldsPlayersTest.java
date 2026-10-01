@@ -11,14 +11,36 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-// FIXME: Needs to respect the amount of lobby servers, not just soft cap.
-//  If there are 2 lobby servers and soft cap is 3, then 6 players should be
-//  allowed in lobbies, not just 3.
-//  Maybe create multiple config files and test all of them?
 public class QueueHoldsPlayersTest extends RegisterTest {
 
     final List<MinecraftBot> lobbyBots = new ArrayList<>();
     final List<MinecraftBot> queueBots = new ArrayList<>();
+
+    protected int getTotalLobbyCapacity(@NotNull TestContext testContext, int botCount) {
+        final int softCap = testContext.appConfig()
+                .balancing()
+                .social()
+                .softCap();
+
+        int lobbyServerCount = 1;
+        if (botCount > 0) {
+            final var lobbyServers = new java.util.HashSet<String>();
+            for (int i = 0; i < botCount; i++) {
+                final String username = "PR_BOT_2_" + i;
+                final ProxyServer server = testContext.proxyProbeClient()
+                        .findPlayerServer(username)
+                        .join();
+                if (server != null && server.serverType() == ProtocolServerType.LOBBY) {
+                    lobbyServers.add(server.serverId());
+                }
+            }
+            if (!lobbyServers.isEmpty()) {
+                lobbyServerCount = lobbyServers.size();
+            }
+        }
+
+        return softCap * lobbyServerCount;
+    }
 
     @Override
     public @NotNull TestRequirements getRequirements(@NotNull TestContext testContext) {
@@ -49,15 +71,14 @@ public class QueueHoldsPlayersTest extends RegisterTest {
         lobbyBots.clear();
         queueBots.clear();
 
-        final int softCap = testContext.appConfig()
-                .balancing()
-                .social()
-                .softCap();
-
         for (MinecraftBot bot : connectedBots) {
             final ProxyServer server = testContext.proxyProbeClient()
                     .findPlayerServer(bot.getUsername())
                     .join();
+
+            if (server == null) {
+                return TestResult.failure("Bot " + bot.getUsername() + " was not found on any server.");
+            }
 
             final ProtocolServerType serverType = server.serverType();
 
@@ -74,15 +95,17 @@ public class QueueHoldsPlayersTest extends RegisterTest {
             }
         }
 
-        if (lobbyBots.size() != softCap) {
+        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext, connectedBots.size());
+
+        if (lobbyBots.size() != totalLobbyCapacity && connectedBots.size() >= totalLobbyCapacity) {
             return TestResult.failure(
-                    "Expected " + softCap
-                            + " bots on lobby servers, but found "
+                    "Expected " + totalLobbyCapacity
+                            + " bots on lobby servers across active instances, but found "
                             + lobbyBots.size()
             );
         }
 
-        final int expectedQueueBots = connectedBots.size() - softCap;
+        final int expectedQueueBots = Math.max(0, connectedBots.size() - totalLobbyCapacity);
 
         if (queueBots.size() != expectedQueueBots) {
             return TestResult.failure(

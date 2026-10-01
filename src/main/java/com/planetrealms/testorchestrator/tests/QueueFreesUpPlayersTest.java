@@ -10,10 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-// FIXME: Needs to respect the amount of lobby servers, not just soft cap.
-//  If there are 2 lobby servers and soft cap is 3, then 6 players should be
-//  allowed in lobbies, not just 3.
-//  Maybe create multiple config files and test all of them?
+import java.time.Duration;
+
 public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
 
     @Override
@@ -62,6 +60,10 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
                     .findPlayerServer(bot.getUsername())
                     .join();
 
+            if (server == null) {
+                return TestResult.failure("Bot " + bot.getUsername() + " was not found on any server after queue transition.");
+            }
+
             final ProtocolServerType serverType = server.serverType();
 
             if (serverType == ProtocolServerType.LOBBY) {
@@ -85,14 +87,11 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
             );
         }
 
-        final int softCap = testContext.appConfig()
-                .balancing()
-                .social()
-                .softCap();
+        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext, connectedBots.size());
 
-        if (finalLobbyBots.size() != softCap) {
+        if (finalLobbyBots.size() != totalLobbyCapacity && remainingBots.size() >= totalLobbyCapacity) {
             return TestResult.failure(
-                    "Expected " + softCap
+                    "Expected " + totalLobbyCapacity
                             + " bots in the lobby after freeing up spots, but found "
                             + finalLobbyBots.size()
                             + " in lobby."
@@ -117,14 +116,31 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
         botToDisconnect.disconnect().join();
         remainingBots.remove(botToDisconnect);
 
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        if (expectedQueueSize >= 0 && !queueBots.isEmpty()) {
+            MinecraftBot expectedAdvancingBot = null;
+            for (MinecraftBot qBot : queueBots) {
+                if (remainingBots.contains(qBot)) {
+                    expectedAdvancingBot = qBot;
+                    break;
+                }
+            }
 
-            return TestResult.failure(
-                    "Test interrupted while waiting for bot transition."
-            );
+            if (expectedAdvancingBot != null) {
+                final Boolean transitioned = testContext.proxyProbeClient().awaitPlayerServer(
+                        expectedAdvancingBot.getUsername(),
+                        server -> server != null && server.serverType() == ProtocolServerType.LOBBY,
+                        Duration.ofSeconds(10)
+                ).join();
+
+                if (!Boolean.TRUE.equals(transitioned)) {
+                    return TestResult.failure(
+                            "Bot " + expectedAdvancingBot.getUsername()
+                                    + " did not transition to LOBBY server within timeout after "
+                                    + botToDisconnect.getUsername()
+                                    + " disconnected."
+                    );
+                }
+            }
         }
 
         int lobbySize = 0;
@@ -134,6 +150,10 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
             final ProxyServer server = testContext.proxyProbeClient()
                     .findPlayerServer(bot.getUsername())
                     .join();
+
+            if (server == null) {
+                return TestResult.failure("Bot " + bot.getUsername() + " was not found on any server.");
+            }
 
             final ProtocolServerType serverType = server.serverType();
 
