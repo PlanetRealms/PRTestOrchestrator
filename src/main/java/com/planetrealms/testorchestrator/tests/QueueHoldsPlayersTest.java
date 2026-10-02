@@ -18,29 +18,26 @@ public class QueueHoldsPlayersTest extends RegisterTest {
     final List<MinecraftBot> lobbyBots = new ArrayList<>();
     final List<MinecraftBot> queueBots = new ArrayList<>();
 
-    protected int getTotalLobbyCapacity(@NotNull TestContext testContext, int botCount) {
+    protected int getTotalLobbyCapacity(
+            @NotNull TestContext testContext,
+            @NotNull List<@NotNull MinecraftBot> connectedBots
+    ) {
         final int softCap = testContext.appConfig()
                 .balancing()
                 .social()
                 .softCap();
 
-        int lobbyServerCount = 1;
-        if (botCount > 0) {
-            final Set<String> lobbyServers = new HashSet<>();
-            for (int i = 0; i < botCount; i++) {
-                final String username = "PR_BOT_2_" + i;
-                final ProxyServer server = testContext.proxyProbeClient()
-                        .findPlayerServer(username)
-                        .join();
-                if (server != null && server.serverType() == ProtocolServerType.LOBBY) {
-                    lobbyServers.add(server.serverId());
-                }
-            }
-            if (!lobbyServers.isEmpty()) {
-                lobbyServerCount = lobbyServers.size();
+        final Set<String> lobbyServers = new HashSet<>();
+        for (MinecraftBot bot : connectedBots) {
+            final ProxyServer server = testContext.proxyProbeClient()
+                    .findPlayerServer(bot.getUsername())
+                    .join();
+            if (server != null && server.serverType() == ProtocolServerType.LOBBY) {
+                lobbyServers.add(server.serverId());
             }
         }
 
+        final int lobbyServerCount = Math.max(1, lobbyServers.size());
         return softCap * lobbyServerCount;
     }
 
@@ -97,7 +94,7 @@ public class QueueHoldsPlayersTest extends RegisterTest {
             }
         }
 
-        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext, connectedBots.size());
+        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext, connectedBots);
 
         if (lobbyBots.size() != totalLobbyCapacity && connectedBots.size() >= totalLobbyCapacity) {
             return TestResult.failure(
