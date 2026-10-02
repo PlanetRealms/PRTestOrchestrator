@@ -87,7 +87,7 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
             );
         }
 
-        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext, connectedBots);
+        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext);
 
         if (finalLobbyBots.size() != totalLobbyCapacity && remainingBots.size() >= totalLobbyCapacity) {
             return TestResult.failure(
