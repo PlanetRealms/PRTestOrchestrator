@@ -7,8 +7,10 @@ import com.planetrealms.testorchestrator.orchestrator.TestContext;
 import com.planetrealms.testorchestrator.test.TestResult;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 // FIXME: Needs to respect the amount of lobby servers, not just soft cap.
 //  If there are 2 lobby servers and soft cap is 3, then 6 players should be
@@ -62,7 +64,7 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
                     .findPlayerServer(bot.getUsername())
                     .join();
 
-            final ProtocolServerType serverType = server.serverType();
+            final ProtocolServerType serverType = server != null ? server.serverType() : null;
 
             if (serverType == ProtocolServerType.LOBBY) {
                 finalLobbyBots.add(bot);
@@ -117,13 +119,42 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
         botToDisconnect.disconnect().join();
         remainingBots.remove(botToDisconnect);
 
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        // Await until at least one of the remaining bots transitions to LOBBY
+        // or until expectedQueueSize is reached.
+        final Duration timeout = Duration.ofSeconds(10);
+        final long deadline = System.currentTimeMillis() + timeout.toMillis();
 
+        boolean transitionOccurred = false;
+        while (System.currentTimeMillis() < deadline) {
+            int currentQueueCount = 0;
+            for (MinecraftBot bot : remainingBots) {
+                final ProxyServer server = testContext.proxyProbeClient()
+                        .findPlayerServer(bot.getUsername())
+                        .join();
+                if (server != null && server.serverType() == ProtocolServerType.QUEUE) {
+                    currentQueueCount++;
+                }
+            }
+
+            if (currentQueueCount <= expectedQueueSize) {
+                transitionOccurred = true;
+                break;
+            }
+
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return TestResult.failure("Test interrupted while awaiting queue transition.");
+            }
+        }
+
+        if (!transitionOccurred) {
             return TestResult.failure(
-                    "Test interrupted while waiting for bot transition."
+                    "Timed out waiting for a queued bot to transition to lobby after disconnecting "
+                            + botToDisconnect.getUsername()
+                            + ". Expected queue size: "
+                            + expectedQueueSize
             );
         }
 
@@ -135,7 +166,7 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
                     .findPlayerServer(bot.getUsername())
                     .join();
 
-            final ProtocolServerType serverType = server.serverType();
+            final ProtocolServerType serverType = server != null ? server.serverType() : null;
 
             if (serverType == ProtocolServerType.LOBBY) {
                 lobbySize++;
