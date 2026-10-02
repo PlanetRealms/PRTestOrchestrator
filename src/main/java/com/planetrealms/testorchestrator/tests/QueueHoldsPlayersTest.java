@@ -9,7 +9,9 @@ import com.planetrealms.testorchestrator.test.TestResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class QueueHoldsPlayersTest extends RegisterTest {
 
@@ -24,7 +26,7 @@ public class QueueHoldsPlayersTest extends RegisterTest {
 
         int lobbyServerCount = 1;
         if (botCount > 0) {
-            final var lobbyServers = new java.util.HashSet<String>();
+            final Set<String> lobbyServers = new HashSet<>();
             for (int i = 0; i < botCount; i++) {
                 final String username = "PR_BOT_2_" + i;
                 final ProxyServer server = testContext.proxyProbeClient()
