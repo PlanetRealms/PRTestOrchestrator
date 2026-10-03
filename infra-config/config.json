@@ -12,19 +12,19 @@
   },
   "servers": {
     "lobby": {
-      "instances": 1,
+      "instances": 2,
       "port_start": 26000,
       "memory_mb": 4044,
       "minecraft_version": "1.21.11"
     },
     "planets": {
-      "instances": 1,
+      "instances": 2,
       "port_start": 27000,
       "memory_mb": 4048,
       "minecraft_version": "1.21.11"
     },
     "nether": {
-      "instances": 1,
+      "instances": 2,
       "port_start": 28000,
       "memory_mb": 4048,
       "minecraft_version": "1.21.11"
