@@ -12,10 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-// FIXME: Needs to respect the amount of lobby servers, not just soft cap.
-//  If there are 2 lobby servers and soft cap is 3, then 6 players should be
-//  allowed in lobbies, not just 3.
-//  Maybe create multiple config files and test all of them?
 public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
 
     @Override
@@ -87,14 +83,11 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
             );
         }
 
-        final int softCap = testContext.appConfig()
-                .balancing()
-                .social()
-                .softCap();
+        final int totalLobbyCapacity = getTotalLobbyCapacity(testContext);
 
-        if (finalLobbyBots.size() != softCap) {
+        if (finalLobbyBots.size() != totalLobbyCapacity) {
             return TestResult.failure(
-                    "Expected " + softCap
+                    "Expected " + totalLobbyCapacity
                             + " bots in the lobby after freeing up spots, but found "
                             + finalLobbyBots.size()
                             + " in lobby."
