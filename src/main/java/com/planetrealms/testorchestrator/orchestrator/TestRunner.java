@@ -2,6 +2,8 @@ package com.planetrealms.testorchestrator.orchestrator;
 
 import com.planetrealms.bots.MinecraftBot;
 import com.planetrealms.testorchestrator.config.AppConfig;
+import com.planetrealms.testorchestrator.config.InfraConfig;
+import com.planetrealms.testorchestrator.config.InfraConfigLoader;
 import com.planetrealms.testorchestrator.config.RuntimeConfig;
 import com.planetrealms.testorchestrator.probe.BackendProbeClient;
 import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
@@ -10,6 +12,7 @@ import com.planetrealms.testorchestrator.test.TestResult;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -24,8 +27,18 @@ public class TestRunner {
             int index,
             @NotNull TestExecution testExecution
     ) {
+        final InfraConfig infraConfig;
+        try {
+            infraConfig = InfraConfigLoader.loadFromFile(appConfig.paths().infraConfigFile());
+        } catch (IOException exception) {
+            return CompletableFuture.completedFuture(
+                    TestResult.failure("Failed to load infra config from " + appConfig.paths().infraConfigFile() + ": " + exception.getMessage())
+            );
+        }
+
         final TestContext testContext = new TestContext(
                 appConfig,
+                infraConfig,
                 proxyProbeClient,
                 backendProbeClient
         );
