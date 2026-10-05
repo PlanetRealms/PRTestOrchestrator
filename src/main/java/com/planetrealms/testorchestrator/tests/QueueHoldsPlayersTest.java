@@ -50,6 +50,21 @@ public class QueueHoldsPlayersTest extends RegisterTest {
         final int totalLobbyCapacity = getTotalLobbyCapacity(testContext);
 
         for (MinecraftBot bot : connectedBots) {
+            final var isExpectedServerFuture = testContext.proxyProbeClient().awaitPlayerServer(
+                    bot.getUsername(),
+                    server -> server.serverType() == ProtocolServerType.LOBBY || server.serverType() == ProtocolServerType.QUEUE,
+                    java.time.Duration.ofSeconds(10)
+            );
+
+            if (!isExpectedServerFuture.join()) {
+                final ProxyServer server = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
+                return TestResult.failure(
+                        "Bot " + bot.getUsername()
+                                + " is on unexpected server type: "
+                                + (server != null ? server.serverType() : "null")
+                );
+            }
+
             final ProxyServer server = testContext.proxyProbeClient()
                     .findPlayerServer(bot.getUsername())
                     .join();
@@ -60,12 +75,6 @@ public class QueueHoldsPlayersTest extends RegisterTest {
                 lobbyBots.add(bot);
             } else if (serverType == ProtocolServerType.QUEUE) {
                 queueBots.add(bot);
-            } else {
-                return TestResult.failure(
-                        "Bot " + bot.getUsername()
-                                + " is on unexpected server type: "
-                                + serverType
-                );
             }
         }
 
