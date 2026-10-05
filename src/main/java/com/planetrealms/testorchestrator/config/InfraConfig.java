@@ -4,7 +4,6 @@ import com.planetrealms.protocol.server.ProtocolServerType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
 import java.util.Map;
 
 public record InfraConfig(
@@ -17,15 +16,11 @@ public record InfraConfig(
     }
 
     public int getInstanceCount(@NotNull ProtocolServerType serverType) {
-        return getInstanceCount(serverType.name());
-    }
-
-    public int getInstanceCount(@NotNull String serverType) {
         if (servers == null) {
             return 1;
         }
 
-        final ServerConfig serverConfig = servers.get(serverType.toLowerCase());
+        final ServerConfig serverConfig = servers.get(serverType.name().toLowerCase());
         if (serverConfig == null || serverConfig.instances() <= 0) {
             return 1;
         }
