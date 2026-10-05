@@ -12,9 +12,9 @@ import java.nio.file.Path;
 public final class InfraConfigLoader {
 
     public static @NotNull InfraConfig loadFromFile(@NotNull Path path) throws IOException {
-        if (!Files.exists(path)) {
+        if (!Files.exists(path)) 
             throw new IOException("Infra config file not found: " + path);
-        }
+        
         final String json = Files.readString(path);
         final InfraConfig config = JsonUtils.GSON.fromJson(json, InfraConfig.class);
         return config != null ? config : new InfraConfig(null);

@@ -16,14 +16,11 @@ public record InfraConfig(
     }
 
     public int getInstanceCount(@NotNull ProtocolServerType serverType) {
-        if (servers == null) {
-            return 1;
-        }
+        if (servers == null) return 0;
 
         final ServerConfig serverConfig = servers.get(serverType.name().toLowerCase());
-        if (serverConfig == null || serverConfig.instances() <= 0) {
+        if (serverConfig == null || serverConfig.instances() <= 0) 
             return 1;
-        }
 
         return serverConfig.instances();
     }
