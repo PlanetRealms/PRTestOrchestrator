@@ -73,6 +73,7 @@ echo "==> Exporting test variables"
 docker run \
     --rm \
     --volume "$INFRA_DIR:$INFRA_DIR" \
+    --volume "$INFRA_CONFIG_DIR:$ROOT_DIR/infra-config" \
     "$IMAGE_NAME" \
     export-environment
 
@@ -157,6 +158,7 @@ docker run \
     --env RABBITMQ_PORT=5672 \
     --env REPORT_DIR=/app/reports \
     --volume "$INFRA_DIR:$INFRA_DIR" \
+    --volume "$INFRA_CONFIG_DIR:$ROOT_DIR/infra-config" \
     --volume "$REPORT_DIR:/app/reports" \
     "$IMAGE_NAME" \
     run

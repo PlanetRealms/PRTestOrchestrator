@@ -15,6 +15,7 @@ COPY libs ./libs
 
 # Application sources
 COPY src ./src
+COPY infra-config ./infra-config
 
 # Build the application distribution
 RUN ./gradlew --no-daemon clean installDist
@@ -31,6 +32,7 @@ FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 COPY --from=build /orchestrator /app/orchestrator
+COPY --from=build /build/infra-config /app/infra-config
 
 # Gradle generates a launcher script based on the application/project name.
 # Expose it under a stable command name.
