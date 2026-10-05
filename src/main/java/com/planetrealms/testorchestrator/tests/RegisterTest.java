@@ -30,10 +30,11 @@ public class RegisterTest implements TestExecution {
                     Duration.ofSeconds(10)
             );
 
+            final ProxyServer authServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
+
             if (!isAuthFuture.join()) {
-                final ProxyServer currentServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
                 return TestResult.failure(
-                        "Bot is not on the expected AUTH server. Current server: " + (currentServer != null ? currentServer.serverId() : "null")
+                        "Bot is not on the expected AUTH server. Current server: " + (authServer != null ? authServer.serverId() : "null")
                 );
             }
 
@@ -49,7 +50,7 @@ public class RegisterTest implements TestExecution {
 
             if (!isOnDifferentServer) {
                 return TestResult.failure(
-                        "Bot did not move to a different server after registration. Previous server: " + currentServer.serverId() + ", Current server: " + (newServer != null ? newServer.serverId() : "null")
+                        "Bot did not move to a different server after registration. Previous server: " + (authServer != null ? authServer.serverId() : "null") + ", Current server: " + (newServer != null ? newServer.serverId() : "null")
                 );
             }
         }

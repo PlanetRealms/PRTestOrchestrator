@@ -56,7 +56,7 @@ public class TestRunner {
         final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
 
         return this.connectBotsSequentially(bots, runtimeConfig)
-                .thenApply(_ -> bots);
+                .thenApply(ignored -> bots);
     }
 
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
@@ -67,8 +67,8 @@ public class TestRunner {
 
         for (MinecraftBot bot : bots) {
             chain = chain
-                    .thenCompose(_ -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
-                    .thenCompose(_ -> this.delay(3000))
+                    .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
+                    .thenCompose(ignored -> this.delay(3000))
                     .exceptionally(exception -> {
                         System.err.println("Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage());
                         return null;
