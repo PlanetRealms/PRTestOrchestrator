@@ -1,0 +1,27 @@
+package com.planetrealms.testorchestrator.config;
+
+import com.planetrealms.protocol.server.ProtocolServerType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+
+public record InfraConfig(
+        @Nullable Map<String, ServerConfig> servers
+) {
+
+    public record ServerConfig(
+            int instances
+    ) {
+    }
+
+    public int getInstanceCount(@NotNull ProtocolServerType serverType) {
+        if (servers == null) return 0;
+
+        final ServerConfig serverConfig = servers.get(serverType.name().toLowerCase());
+        if (serverConfig == null || serverConfig.instances() <= 0) 
+            return 1;
+
+        return serverConfig.instances();
+    }
+}

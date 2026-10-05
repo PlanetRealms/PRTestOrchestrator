@@ -1,6 +1,7 @@
 {
   "paths": {
-    "infraDirectory": "/home/wega/Documents/IdeaProjects/PlanetRealms/PRTestOrchestrator/infra"
+    "infraDirectory": "/home/wega/Documents/IdeaProjects/PlanetRealms/PRTestOrchestrator/infra",
+    "infraConfigFile": "/home/wega/Documents/IdeaProjects/PlanetRealms/PRTestOrchestrator/infra-config/config.json"
   },
   "rabbitMq": {
     "exchanges": {

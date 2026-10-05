@@ -13,8 +13,6 @@ import java.util.List;
 
 public class QueueHoldsPlayersTest extends RegisterTest {
 
-    private static final int LOBBY_INSTANCES = 2;
-
     final List<MinecraftBot> lobbyBots = new ArrayList<>();
     final List<MinecraftBot> queueBots = new ArrayList<>();
 
@@ -23,7 +21,9 @@ public class QueueHoldsPlayersTest extends RegisterTest {
                 .balancing()
                 .social()
                 .softCap();
-        return softCap * LOBBY_INSTANCES;
+        final int lobbyInstances = testContext.infraConfig()
+                .getInstanceCount(ProtocolServerType.LOBBY);
+        return softCap * lobbyInstances;
     }
 
     @Override
@@ -69,10 +69,13 @@ public class QueueHoldsPlayersTest extends RegisterTest {
             }
         }
 
+        final int lobbyInstances = testContext.infraConfig()
+                .getInstanceCount(ProtocolServerType.LOBBY);
+
         if (lobbyBots.size() != totalLobbyCapacity) {
             return TestResult.failure(
                     "Expected " + totalLobbyCapacity
-                            + " bots on lobby servers (across " + LOBBY_INSTANCES + " instances), but found "
+                            + " bots on lobby servers (across " + lobbyInstances + " instances), but found "
                             + lobbyBots.size()
             );
         }

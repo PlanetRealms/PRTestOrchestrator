@@ -9,7 +9,8 @@ public record AppConfig(
 ) {
 
     public record PathsConfig(
-            @NotNull String infraDirectory
+            @NotNull String infraDirectory,
+            @NotNull String infraConfigFile
     ) {
     }
 
