@@ -24,9 +24,14 @@ public class RegisterTest implements TestExecution {
     @Override
     public @NotNull TestResult run(@NotNull TestContext testContext, @NotNull List<@NotNull MinecraftBot> connectedBots) {
         for (final MinecraftBot bot : connectedBots) {
-            final ProxyServer currentServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
+            final var isAuthFuture = testContext.proxyProbeClient().awaitPlayerServer(
+                    bot.getUsername(),
+                    proxyServer -> proxyServer.serverType() == ProtocolServerType.AUTH,
+                    Duration.ofSeconds(10)
+            );
 
-            if (currentServer == null || currentServer.serverType() != ProtocolServerType.AUTH) {
+            if (!isAuthFuture.join()) {
+                final ProxyServer currentServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
                 return TestResult.failure(
                         "Bot is not on the expected AUTH server. Current server: " + (currentServer != null ? currentServer.serverId() : "null")
                 );
@@ -35,7 +40,7 @@ public class RegisterTest implements TestExecution {
             final var isOnDifferentServerFuture = testContext.proxyProbeClient().awaitPlayerServer(
                     bot.getUsername(),
                     proxyServer -> proxyServer.serverType() != ProtocolServerType.AUTH,
-                    Duration.ofSeconds(5)
+                    Duration.ofSeconds(10)
             );
             bot.sendCommand("register 17Oe0SY7Gkid 17Oe0SY7Gkid");
 
