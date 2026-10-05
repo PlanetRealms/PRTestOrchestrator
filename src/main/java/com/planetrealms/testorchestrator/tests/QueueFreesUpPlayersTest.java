@@ -32,7 +32,8 @@ public class QueueFreesUpPlayersTest extends QueueHoldsPlayersTest {
 
         int expectedQueueSize = queueBots.size();
 
-        for (MinecraftBot lobbyBot : new ArrayList<>(lobbyBots)) {
+        while (expectedQueueSize > 0 && !lobbyBots.isEmpty()) {
+            final MinecraftBot lobbyBot = lobbyBots.remove(0);
             expectedQueueSize--;
 
             final TestResult transitionResult = freeUpOneSpot(

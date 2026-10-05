@@ -11,7 +11,7 @@ repositories {
     flatDir { dirs("../libs") }
 }
 
-val javaVersion = 25
+val javaVersion = 21
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
