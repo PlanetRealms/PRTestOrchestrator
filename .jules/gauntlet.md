@@ -9,3 +9,9 @@
 **Learning:** Queue tests that verify soft capacity must calculate total network lobby capacity across all running lobby instances (`softCap * LOBBY_INSTANCES`) rather than assuming a single lobby instance.
 
 **Action:** When testing network-wide soft capacity or queue triggering, derive total capacity from the balancing soft cap multiplied by the number of configured lobby server instances.
+
+## 2026-10-05 - Environment docker overlayfs limitation
+
+**Learning:** The Docker daemon environment in this sandbox has containerd overlayfs snapshotter issues (`invalid argument` on docker build/run mounts). Gradle builds (`./gradlew test build`) using OpenJDK 25 compile and verify all orchestrator classes locally.
+
+**Action:** When Docker runtime is unavailable due to sandbox storage overlayfs limitations, verify full compilation and test unit targets with `./gradlew test build`.
