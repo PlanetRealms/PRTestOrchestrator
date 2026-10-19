@@ -1,0 +1,9 @@
+{
+  "proxy": [
+    "Sonar-Velocity.jar",
+    "Maintenance-Velocity-*.jar"
+  ],
+  "backends": {
+    "all": []
+  }
+}

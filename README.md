@@ -36,10 +36,13 @@ The test infrastructure configuration is stored in:
 infra-config/
 ├── config.json
 ├── .env
+├── disabled-plugins.json
 └── mongodb.archive.gz
 ```
 
 `config.json` and `.env` come from the infrastructure project. Place the test versions in `infra-config/`; `run-tests.sh` automatically copies them into the `infra/` submodule before building the infrastructure.
+
+`disabled-plugins.json` lists plugin JARs omitted only in the test build. The default test manifest removes Sonar and Maintenance from Velocity, rather than changing their runtime configuration. The infrastructure builder validates patterns and leaves source JARs untouched.
 
 Make sure `app-config.json` contains the absolute path to the infrastructure directory:
 
@@ -76,7 +79,7 @@ docker exec pr_mongodb sh -c '
 The script automatically:
 
 1. Builds the test orchestrator.
-2. Exports the test infrastructure variables.
+2. Exports the test infrastructure variables and stages the plugin exclusion manifest.
 3. Builds and starts a fresh infrastructure environment.
 4. Restores the MongoDB snapshot.
 5. Waits for the infrastructure to become healthy.
