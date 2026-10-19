@@ -46,6 +46,8 @@ cleanup() {
 
     rm -f "$INFRA_DIR/config.json"
     rm -f "$INFRA_DIR/.env"
+    rm -f "$INFRA_DIR/disabled-plugins.json"
+    rm -f "$INFRA_DIR/variables/test-environment"
 
     exit "$exit_code"
 }
@@ -59,6 +61,7 @@ echo "==> Preparing infrastructure"
 
 cp "$INFRA_CONFIG_DIR/config.json" "$INFRA_DIR/config.json"
 cp "$INFRA_CONFIG_DIR/.env" "$INFRA_DIR/.env"
+cp "$INFRA_CONFIG_DIR/disabled-plugins.json" "$INFRA_DIR/disabled-plugins.json"
 
 
 echo "==> Building test orchestrator"
