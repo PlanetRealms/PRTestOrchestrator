@@ -9,3 +9,9 @@
 **Learning:** Queue tests that verify soft capacity must calculate total network lobby capacity across all running lobby instances (`softCap * LOBBY_INSTANCES`) rather than assuming a single lobby instance.
 
 **Action:** When testing network-wide soft capacity or queue triggering, derive total capacity from the balancing soft cap multiplied by the number of configured lobby server instances.
+
+## 2026-10-22 - Handling queued player disconnects during queue processing
+
+**Learning:** When testing queue advancement edge cases where a player disconnects while waiting in the queue, the remaining queued players must stay in QUEUE without error and transition to LOBBY when capacity opens up.
+
+**Action:** Disconnect queued bots explicitly using `disconnect()` and verify remaining queued bots advance to LOBBY using `ProxyProbeClient.awaitPlayerServer` when lobby slots are opened.
