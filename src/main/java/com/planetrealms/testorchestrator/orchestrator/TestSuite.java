@@ -3,6 +3,7 @@ package com.planetrealms.testorchestrator.orchestrator;
 import com.planetrealms.testorchestrator.test.LoggedTestResult;
 import com.planetrealms.testorchestrator.test.TestExecution;
 import com.planetrealms.testorchestrator.tests.ConnectTest;
+import com.planetrealms.testorchestrator.tests.QueueDisconnectTest;
 import com.planetrealms.testorchestrator.tests.QueueFreesUpPlayersTest;
 import com.planetrealms.testorchestrator.tests.QueueHoldsPlayersTest;
 import com.planetrealms.testorchestrator.tests.RegisterTest;
@@ -34,6 +35,7 @@ public final class TestSuite {
         this.register(new ConnectTest());
         this.register(new RegisterTest());
         this.register(new QueueHoldsPlayersTest());
+        this.register(new QueueDisconnectTest());
         this.register(new QueueFreesUpPlayersTest());
     }
 
