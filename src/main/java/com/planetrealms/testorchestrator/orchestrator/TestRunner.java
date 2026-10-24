@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 public class TestRunner {
@@ -44,47 +46,68 @@ public class TestRunner {
         );
 
         final int requiredBots = testExecution.getRequirements(testContext).requiredBots();
+        final List<MinecraftBot> bots = this.createBots(requiredBots, index);
+        final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
 
-        return this.prepareConnectedBots(requiredBots, index)
-                .thenApply(connectedBots -> {
-                    if (connectedBots.size() < requiredBots) {
-                        return TestResult.failure(
-                                "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
-                        );
-                    }
-
+        return this.connectBotsSequentially(bots, runtimeConfig, testContext, testExecution)
+                .handle((ignored, exception) -> {
                     try {
-                        final var result = testExecution.run(testContext, connectedBots);
-                        // cleanup bots after test execution
-                        connectedBots.forEach(bot -> bot.disconnect("Test completed").join());
-                        return result;
-                    } catch (Exception exception) {
-                        return TestResult.failure("Test threw exception: " + exception.getMessage());
+                        if (exception != null) {
+                            Throwable cause = exception;
+                            while (cause instanceof CompletionException && cause.getCause() != null) {
+                                cause = cause.getCause();
+                            }
+                            return TestResult.failure("Failed to prepare test bots: " + cause.getMessage());
+                        }
+
+                        return testExecution.run(testContext, bots);
+                    } catch (Exception testException) {
+                        return TestResult.failure("Test threw exception: " + testException.getMessage());
+                    } finally {
+                        for (MinecraftBot bot : bots) {
+                            if (!bot.isLoggedIn())
+                                continue;
+
+                            try {
+                                bot.disconnect("Test completed").join();
+                            } catch (Exception disconnectException) {
+                                System.err.println(
+                                        "Failed to disconnect bot " + bot.getUsername() + ": " + disconnectException.getMessage()
+                                );
+                            }
+                        }
                     }
                 });
     }
 
-    public @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> prepareConnectedBots(int amount, int index) {
-        final List<MinecraftBot> bots = this.createBots(amount, index);
-        final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
-
-        return this.connectBotsSequentially(bots, runtimeConfig)
-                .thenApply(ignored -> bots);
-    }
-
-    private @NotNull CompletableFuture<Void> connectBotsSequentially(
+    @NotNull CompletableFuture<Void> connectBotsSequentially(
             @NotNull List<MinecraftBot> bots,
-            @NotNull RuntimeConfig runtimeConfig
+            @NotNull RuntimeConfig runtimeConfig,
+            @NotNull TestContext testContext,
+            @NotNull TestExecution testExecution
     ) {
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
 
-        for (MinecraftBot bot : bots) {
+        for (int i = 0; i < bots.size(); i++) {
+            final MinecraftBot bot = bots.get(i);
+
+            // Space out connection attempts, but don't delay after the final bot.
+            if (i > 0) {
+                chain = chain.thenCompose(ignored -> this.delay(runtimeConfig.botConnectDelayMillis()));
+            }
+
             chain = chain
                     .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
-                    .thenCompose(ignored -> this.delay(10000))
-                    .exceptionally(exception -> {
-                        System.err.println("Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage());
-                        return null;
+                    // Never block the Minecraft networking thread while waiting for authentication.
+                    .thenRunAsync(() -> {
+                        try {
+                            testExecution.onBotConnected(testContext, bot);
+                        } catch (Exception exception) {
+                            throw new IllegalStateException(
+                                    "Failed to prepare bot " + bot.getUsername() + ": " + exception.getMessage(),
+                                    exception
+                            );
+                        }
                     });
         }
 
@@ -92,14 +115,10 @@ public class TestRunner {
     }
 
     private @NotNull CompletableFuture<Void> delay(long millis) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                Thread.sleep(millis);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new RuntimeException(exception);
-            }
-        });
+        return CompletableFuture.runAsync(
+                () -> {},
+                CompletableFuture.delayedExecutor(millis, TimeUnit.MILLISECONDS)
+        );
     }
 
     private @NotNull List<MinecraftBot> createBots(int amount, int index) {
