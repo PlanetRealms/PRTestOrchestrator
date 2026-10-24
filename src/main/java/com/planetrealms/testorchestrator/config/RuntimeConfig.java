@@ -60,6 +60,7 @@ public record RuntimeConfig(
             );
         }
     }
+
     private static long nonNegativeLong(String name, long defaultValue) {
         String value = System.getenv(name);
 
