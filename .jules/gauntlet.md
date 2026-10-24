@@ -15,3 +15,9 @@
 **Learning:** When testing queue advancement edge cases where a player disconnects while waiting in the queue, the remaining queued players must stay in QUEUE without error and transition to LOBBY when capacity opens up.
 
 **Action:** Disconnect queued bots explicitly using `disconnect()` and verify remaining queued bots advance to LOBBY using `ProxyProbeClient.awaitPlayerServer` when lobby slots are opened.
+
+## 2026-10-24 - Reconnecting registered players and proxy auth bypass
+
+**Learning:** When a registered bot disconnects and reconnects with the same username, the proxy uses the persisted auth state in database/Redis to bypass the `AUTH` server and route the player directly to `LOBBY`. Reconnect scenarios must instantiate a fresh `MinecraftBot` instance with the same username, explicitly trigger `connect()`, and await `ProtocolServerType.LOBBY` with a finite timeout rather than assuming immediate connection.
+
+**Action:** Tests verifying player lifecycle re-entry must disconnect the initial bot, connect a new bot with the matching username using environment-derived proxy configuration, and verify routing with `ProxyProbeClient.awaitPlayerServer`.
