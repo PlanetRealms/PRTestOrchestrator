@@ -15,12 +15,16 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 public class TestRunner {
+    private static final Pattern HTTP_RATE_LIMIT_STATUS = Pattern.compile("(?<!\\\\d)429(?!\\\\d)");
+
     private final @NotNull AppConfig appConfig;
     private final @NotNull ProxyProbeClient proxyProbeClient;
     private final @NotNull BackendProbeClient backendProbeClient;
@@ -97,7 +101,7 @@ public class TestRunner {
             }
 
             chain = chain
-                    .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
+                    .thenCompose(ignored -> this.connectBotWithRetry(bot, runtimeConfig, 1))
                     // Never block the Minecraft networking thread while waiting for authentication.
                     .thenRunAsync(() -> {
                         try {
@@ -112,6 +116,82 @@ public class TestRunner {
         }
 
         return chain;
+    }
+
+    /**
+     * A rate-limited connection is retried before moving on to the next bot.
+     * Authentication/setup failures are intentionally not retried.
+     */
+    private @NotNull CompletableFuture<Void> connectBotWithRetry(
+            @NotNull MinecraftBot bot,
+            @NotNull RuntimeConfig runtimeConfig,
+            int attempt
+    ) {
+        final CompletableFuture<Void> connection;
+        try {
+            connection = bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort());
+        } catch (Exception exception) {
+            return this.handleConnectFailure(bot, runtimeConfig, attempt, exception);
+        }
+
+        return connection
+                .handle((ignored, exception) -> exception == null
+                        ? CompletableFuture.<Void>completedFuture(null)
+                        : this.handleConnectFailure(bot, runtimeConfig, attempt, exception))
+                .thenCompose(next -> next);
+    }
+
+    private @NotNull CompletableFuture<Void> handleConnectFailure(
+            @NotNull MinecraftBot bot,
+            @NotNull RuntimeConfig runtimeConfig,
+            int attempt,
+            @NotNull Throwable exception
+    ) {
+        final Throwable cause = unwrap(exception);
+
+        if (attempt >= runtimeConfig.botConnectMaxAttempts() || !isRateLimitFailure(exception)) {
+            return CompletableFuture.failedFuture(new IllegalStateException(
+                    "Bot " + bot.getUsername() + " failed to connect after " + attempt
+                            + " attempt(s): " + cause.getMessage(),
+                    cause
+            ));
+        }
+
+        final long retryDelayMillis = runtimeConfig.botRateLimitRetryDelayMillis();
+        System.err.println(
+                "Bot " + bot.getUsername() + " was rate limited on connection attempt " + attempt
+                        + "/" + runtimeConfig.botConnectMaxAttempts()
+                        + ". Retrying in " + retryDelayMillis + " ms. Reason: " + cause.getMessage()
+        );
+
+        return this.delay(retryDelayMillis)
+                .thenCompose(ignored -> this.connectBotWithRetry(bot, runtimeConfig, attempt + 1));
+    }
+
+    private static @NotNull Throwable unwrap(@NotNull Throwable exception) {
+        Throwable cause = exception;
+        while (cause instanceof CompletionException && cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        return cause;
+    }
+
+    static boolean isRateLimitFailure(@NotNull Throwable exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            final String message = ((cause.getMessage() != null ? cause.getMessage() : "")
+                    + " " + cause.getClass().getSimpleName()).toLowerCase(Locale.ROOT);
+
+            if (message.contains("rate limit")
+                    || message.contains("rate-limit")
+                    || message.contains("ratelimit")
+                    || message.contains("too many requests")
+                    || message.contains("throttl")
+                    || HTTP_RATE_LIMIT_STATUS.matcher(message).find()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private @NotNull CompletableFuture<Void> delay(long millis) {
