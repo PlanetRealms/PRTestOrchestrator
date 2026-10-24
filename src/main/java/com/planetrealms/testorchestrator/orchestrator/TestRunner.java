@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 public class TestRunner {
-    private static final Pattern HTTP_RATE_LIMIT_STATUS = Pattern.compile("(?<!\\\\d)429(?!\\\\d)");
+    private static final Pattern HTTP_RATE_LIMIT_STATUS = Pattern.compile("(?<!\\d)429(?!\\d)");
 
     private final @NotNull AppConfig appConfig;
     private final @NotNull ProxyProbeClient proxyProbeClient;
