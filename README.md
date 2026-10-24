@@ -85,3 +85,14 @@ The script automatically:
 5. Waits for the infrastructure to become healthy.
 6. Runs the automated tests.
 7. Removes the test containers and volumes after completion.
+
+### Bot connection pacing
+
+Bots are connected sequentially to avoid Mojang connection rate limits. Tests that
+require registration now authenticate each bot immediately after it joins, before
+the next bot is connected; the multi-bot assertions still run after all bots are ready.
+
+Set `BOT_CONNECT_DELAY_MS` in `infra-config/.env` to adjust the pause **between**
+bot connections (default: `10000` ms). This is passed to the orchestrator by
+`run-tests.sh`. For example, use `BOT_CONNECT_DELAY_MS=20000` if Mojang is still
+rate-limiting connections. No pause is added after the last bot.
