@@ -40,43 +40,59 @@ public class RegisterReconnectTest extends RegisterTest {
         try {
             reconnectBot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()).join();
 
-            // Await the reconnecting bot reaching a LOBBY server
-            final boolean reachedTargetServer = testContext.proxyProbeClient()
+            // Await the reconnecting bot reaching the AUTH server
+            final boolean isOnAuth = testContext.proxyProbeClient()
                     .awaitPlayerServer(
                             username,
-                            proxyServer -> proxyServer.serverType() == ProtocolServerType.LOBBY,
+                            proxyServer -> proxyServer.serverType() == ProtocolServerType.AUTH,
                             Duration.ofSeconds(10)
                     )
                     .join();
 
-            final ProxyServer currentServer = testContext.proxyProbeClient()
+            final ProxyServer authServer = testContext.proxyProbeClient()
                     .findPlayerServer(username)
                     .join();
 
-            if (!reachedTargetServer) {
-                if (currentServer != null && currentServer.serverType() == ProtocolServerType.AUTH) {
-                    return TestResult.failure(
-                            "Reconnecting registered bot '"
-                                    + username
-                                    + "' was incorrectly routed back to AUTH server instead of LOBBY."
+            if (!isOnAuth) {
+                return TestResult.failure(
+                        "Reconnecting bot '"
+                                + username
+                                + "' was not on expected AUTH server before login. Current server: "
+                                + (authServer != null ? authServer.serverId() + " (" + authServer.serverType() + ")" : "null")
+                );
+            }
+
+            // Set up listener for transition off AUTH after login command
+            final var isOnLobbyFuture = testContext.proxyProbeClient()
+                    .awaitPlayerServer(
+                            username,
+                            proxyServer -> proxyServer.serverType() == ProtocolServerType.LOBBY,
+                            Duration.ofSeconds(10)
                     );
-                }
+
+            // Execute login command for existing registered user
+            reconnectBot.sendCommand("login 17Oe0SY7Gkid");
+
+            final boolean isOnLobby = isOnLobbyFuture.join();
+            final ProxyServer newServer = testContext.proxyProbeClient()
+                    .findPlayerServer(username)
+                    .join();
+
+            if (!isOnLobby) {
                 return TestResult.failure(
                         "Reconnecting registered bot '"
                                 + username
-                                + "' failed to reach LOBBY server. Current server: "
-                                + (currentServer != null
-                                ? currentServer.serverId() + " (" + currentServer.serverType() + ")"
-                                : "null")
+                                + "' failed to transition to LOBBY server after login. Current server: "
+                                + (newServer != null ? newServer.serverId() + " (" + newServer.serverType() + ")" : "null")
                 );
             }
 
             return TestResult.success(
                     "Bot '"
                             + username
-                            + "' successfully reconnected after registration and was routed directly to LOBBY server ("
-                            + currentServer.serverId()
-                            + ") bypassing AUTH."
+                            + "' successfully reconnected, logged in via /login, and moved to LOBBY server ("
+                            + newServer.serverId()
+                            + ")."
             );
         } catch (Exception exception) {
             return TestResult.failure(
