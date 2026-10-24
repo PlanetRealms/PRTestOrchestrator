@@ -28,6 +28,9 @@ dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     implementation("io.github.cdimascio:dotenv-java:3.2.0")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 }
 
 group = "com.planetrealms"
@@ -46,6 +49,10 @@ tasks {
 
 application {
     mainClass.set("com.planetrealms.testorchestrator.Main")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.withType<JavaCompile>().configureEach {
