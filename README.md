@@ -96,3 +96,14 @@ Set `BOT_CONNECT_DELAY_MS` in `infra-config/.env` to adjust the pause **between*
 bot connections (default: `10000` ms). This is passed to the orchestrator by
 `run-tests.sh`. For example, use `BOT_CONNECT_DELAY_MS=20000` if Mojang is still
 rate-limiting connections. No pause is added after the last bot.
+
+When a bot connection fails with a recognizable rate-limit error (for example,
+HTTP 429 or `Too Many Requests`), the orchestrator pauses and retries **that
+bot** before connecting the next one. `BOT_CONNECT_MAX_ATTEMPTS` defaults to
+`3` total connection attempts, and `BOT_RATE_LIMIT_RETRY_DELAY_MS` defaults to
+`60000` (60 seconds) between retries. Both can be set in
+`infra-config/.env`. Setting `BOT_CONNECT_MAX_ATTEMPTS=1` disables retries.
+
+Unrelated connection errors and registration failures are not retried. After
+exhausting its attempts, the affected test fails with the final connection
+error and cleans up its already-connected bots.
