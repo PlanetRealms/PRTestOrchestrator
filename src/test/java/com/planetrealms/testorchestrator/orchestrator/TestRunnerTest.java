@@ -55,12 +55,14 @@ class TestRunnerTest {
         final List<String> events = new ArrayList<>();
         final MinecraftBot bot = new StubBot("PR_BOT_0", events);
 
-        assertTimeout(Duration.ofSeconds(2), () -> runner.connectBotsSequentially(
-                List.of(bot),
-                runtimeConfig(30000),
-                null,
-                execution(ignored -> {})
-        ).join());
+        assertTimeout(Duration.ofSeconds(2), () -> {
+            runner.connectBotsSequentially(
+                    List.of(bot),
+                    runtimeConfig(30000),
+                    null,
+                    execution(ignored -> {})
+            ).join();
+        });
 
         assertEquals(List.of("connected:PR_BOT_0"), events);
     }
