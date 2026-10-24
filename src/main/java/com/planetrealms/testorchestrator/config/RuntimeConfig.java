@@ -10,7 +10,9 @@ public record RuntimeConfig(
         int rabbitMqPort,
         @NotNull String rabbitMqUsername,
         @NotNull String rabbitMqPassword,
-        long botConnectDelayMillis
+        long botConnectDelayMillis,
+        int botConnectMaxAttempts,
+        long botRateLimitRetryDelayMillis
 ) {
 
     private static final Dotenv DOTENV = Dotenv.configure()
@@ -26,7 +28,9 @@ public record RuntimeConfig(
                 integer("RABBITMQ_PORT"),
                 required("RABBITMQ_USER"),
                 required("RABBITMQ_PASSWORD"),
-                nonNegativeLong("BOT_CONNECT_DELAY_MS", 10000)
+                nonNegativeLong("BOT_CONNECT_DELAY_MS", 10000),
+                positiveInteger("BOT_CONNECT_MAX_ATTEMPTS", 3),
+                nonNegativeLong("BOT_RATE_LIMIT_RETRY_DELAY_MS", 60000)
         );
     }
 
@@ -57,6 +61,31 @@ public record RuntimeConfig(
             throw new IllegalStateException(
                     "Configuration value " + name + " must be an integer, got: " + value,
                     e
+            );
+        }
+    }
+
+    private static int positiveInteger(String name, int defaultValue) {
+        String value = System.getenv(name);
+
+        if (value == null || value.isBlank()) {
+            value = DOTENV.get(name);
+        }
+
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+
+        try {
+            final int result = Integer.parseInt(value);
+            if (result < 1)
+                throw new NumberFormatException("Non-positive value");
+
+            return result;
+        } catch (NumberFormatException exception) {
+            throw new IllegalStateException(
+                    "Configuration value " + name + " must be a positive integer, got: " + value,
+                    exception
             );
         }
     }
