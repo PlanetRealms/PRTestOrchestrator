@@ -85,3 +85,40 @@ The script automatically:
 5. Waits for the infrastructure to become healthy.
 6. Runs the automated tests.
 7. Removes the test containers and volumes after completion.
+
+### 6. Expanded integration suite (46 cases)
+
+The orchestrator now runs the six original connection/registration/queue cases (including
+reconnection) and **40 additional isolated scenarios** covering:
+
+- Proxy registry discovery, server-type filtering, availability, unique IDs and population consistency.
+- Unknown/offline players, routing to NETHER and LOBBY, and `/nether` / `/spawn` transfers.
+- Social-server load distribution, queue position/target, queue compaction, queue admission,
+  and disconnect cleanup.
+- Backend player snapshots and test fixtures, money, health and hunger.
+- `/togglepay`, rejected payments, valid payment debit/credit, cross-backend payments,
+  `/bal`, and `/ranks` GUI opening.
+- Player-data isolation and economy/preferences surviving backend switches.
+
+**Prerequisites:** Build and publish `PRTestEvents` first, then build the updated
+`PRProxy` and `PRSkyblock` jars and stage those jars in the PRInfra test
+server files. Include `PRTestEvents-proxy` in PRProxy and `PRTestEvents-backend`
+in PRSkyblock at build time. Build `PRBots` and place updated local dependency jars
+in `PRTestOrchestrator/libs/`. Use the PRInfra test configuration change that
+renders `test.enabled` and `test.exchange` for PRSkyblock. Without these
+steps the new RPC probes will time out.
+
+The Skyblock test-only RabbitMQ consumer is **disabled in production**. Its
+`SetPlayerTestStateEvent` is deliberately powerful and must never be activated on
+a live server. Test players use distinct usernames, and the MongoDB test snapshot
+is restored on every run.
+
+Tests use an independent bot group per case, and all RPC probes have finite
+timeouts. The orchestrator now returns non-zero if any case fails, so
+`run-tests.sh` can be used by CI. A failure report is still written.
+
+**Known issue exposed by the new tests:** The current `/pay` command appears to
+credit recipients without debiting senders. The strict
+`Skyblock_PAYMENT_DEBITS_AND_CREDITS` and `Skyblock_CROSS_BACKEND_PAYMENT`
+cases intentionally assert the correct accounting invariant and can fail until
+the gameplay command is fixed. The new test PR does not silently change that logic.

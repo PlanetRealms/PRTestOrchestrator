@@ -6,6 +6,7 @@ import com.planetrealms.testevents.backend.impl.GetPlayerSnapshotEvent;
 import com.planetrealms.testevents.backend.impl.SetPlayerTestStateEvent;
 import org.jetbrains.annotations.Nullable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import com.planetrealms.testorchestrator.config.AppConfig;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,7 +34,8 @@ public final class BackendProbeClient extends AbstractProbeClient {
     public @NotNull CompletableFuture<PlayerSnapshot> getPlayerSnapshot(
             @NotNull String username, @NotNull String serverId) {
         return infrastructure.getBackendEventBus().postToServerAndWaitForResponse(
-                new GetPlayerSnapshotEvent(appConfig.rabbitMq().orchestrator().instanceId(), username), serverId);
+                new GetPlayerSnapshotEvent(appConfig.rabbitMq().orchestrator().instanceId(), username), serverId)
+                .orTimeout(10, TimeUnit.SECONDS);
     }
 
     public @NotNull CompletableFuture<PlayerSnapshot> setPlayerTestState(
@@ -46,6 +48,7 @@ public final class BackendProbeClient extends AbstractProbeClient {
     ) {
         return infrastructure.getBackendEventBus().postToServerAndWaitForResponse(
                 new SetPlayerTestStateEvent(appConfig.rabbitMq().orchestrator().instanceId(),
-                        username, money, paymentsEnabled, foodLevel, health), serverId);
+                        username, money, paymentsEnabled, foodLevel, health), serverId)
+                .orTimeout(10, TimeUnit.SECONDS);
     }
 }

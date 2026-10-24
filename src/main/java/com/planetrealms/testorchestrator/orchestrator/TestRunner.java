@@ -84,7 +84,8 @@ public class TestRunner {
 
         for (MinecraftBot bot : bots) {
             chain = chain
-                    .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
+                    .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort())
+                            .orTimeout(30, java.util.concurrent.TimeUnit.SECONDS))
                     .thenCompose(ignored -> this.delay(10000))
                     .exceptionally(exception -> {
                         System.err.println("Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage());

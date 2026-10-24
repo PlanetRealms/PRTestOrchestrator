@@ -165,16 +165,19 @@ public final class ProxyProbeClient extends AbstractProbeClient {
 
     public @NotNull CompletableFuture<List<ServerSnapshot>> getServerSnapshots(@Nullable ProtocolServerType filter) {
         return infrastructure.getProxyEventBus().postToServerAndWaitForResponse(
-                new GetServerSnapshotsEvent(orchestratorId(), filter), targetProxyId());
+                new GetServerSnapshotsEvent(orchestratorId(), filter), targetProxyId())
+                .orTimeout(10, TimeUnit.SECONDS);
     }
 
     public @NotNull CompletableFuture<Set<String>> getRegisteredServerIds(@Nullable List<ProtocolServerType> types) {
         return infrastructure.getProxyEventBus().postToServerAndWaitForResponse(
-                new GetRegisteredServersEvent(orchestratorId(), types), targetProxyId());
+                new GetRegisteredServersEvent(orchestratorId(), types), targetProxyId())
+                .orTimeout(10, TimeUnit.SECONDS);
     }
 
     public @NotNull CompletableFuture<PlayerQueueSnapshot> getPlayerQueueState(@NotNull String username) {
         return infrastructure.getProxyEventBus().postToServerAndWaitForResponse(
-                new GetPlayerQueueStateEvent(orchestratorId(), username), targetProxyId());
+                new GetPlayerQueueStateEvent(orchestratorId(), username), targetProxyId())
+                .orTimeout(10, TimeUnit.SECONDS);
     }
 }
