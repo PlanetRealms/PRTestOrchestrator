@@ -3,6 +3,13 @@ package com.planetrealms.testorchestrator.probe;
 
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.testevents.proxy.ProxyServer;
+import com.planetrealms.testevents.proxy.ServerSnapshot;
+import com.planetrealms.testevents.proxy.PlayerQueueSnapshot;
+import com.planetrealms.testevents.proxy.impl.GetServerSnapshotsEvent;
+import com.planetrealms.testevents.proxy.impl.GetPlayerQueueStateEvent;
+import com.planetrealms.testevents.proxy.impl.GetRegisteredServersEvent;
+import java.util.List;
+import java.util.Set;
 import com.planetrealms.testevents.proxy.impl.GetPlayerServerEvent;
 import com.planetrealms.testevents.proxy.impl.SendPlayerToServerEvent;
 import com.planetrealms.testorchestrator.config.AppConfig;
@@ -154,5 +161,20 @@ public final class ProxyProbeClient extends AbstractProbeClient {
         return appConfig.rabbitMq()
                 .orchestrator()
                 .targetProxyServerId();
+    }
+
+    public @NotNull CompletableFuture<List<ServerSnapshot>> getServerSnapshots(@Nullable ProtocolServerType filter) {
+        return infrastructure.getProxyEventBus().postToServerAndWaitForResponse(
+                new GetServerSnapshotsEvent(orchestratorId(), filter), targetProxyId());
+    }
+
+    public @NotNull CompletableFuture<Set<String>> getRegisteredServerIds(@Nullable List<ProtocolServerType> types) {
+        return infrastructure.getProxyEventBus().postToServerAndWaitForResponse(
+                new GetRegisteredServersEvent(orchestratorId(), types), targetProxyId());
+    }
+
+    public @NotNull CompletableFuture<PlayerQueueSnapshot> getPlayerQueueState(@NotNull String username) {
+        return infrastructure.getProxyEventBus().postToServerAndWaitForResponse(
+                new GetPlayerQueueStateEvent(orchestratorId(), username), targetProxyId());
     }
 }

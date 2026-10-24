@@ -42,6 +42,7 @@ public final class EnvironmentVariablesExporter {
                 test_mode=true
                 
                 test_proxy_events_exchange=%s
+                test_backend_events_exchange=%s
                 
                 test_soft_cap=%d
                 test_load_weight=%s
@@ -49,6 +50,7 @@ public final class EnvironmentVariablesExporter {
                 test_planet_member_weight=%s
                 """.formatted(
                 exchanges.proxyEventsExchange(),
+                exchanges.backendEventsExchange(),
                 social.softCap(),
                 social.loadWeight(),
                 social.friendWeight(),

@@ -101,7 +101,7 @@ public final class Main {
                 System.err.println("⚠️ Failed to generate test report: " + reportException.getMessage());
             }
 
-            return 0;
+            return results.stream().allMatch(result -> result.result().success()) ? 0 : 1;
         } catch (Exception exception) {
             exception.printStackTrace(System.err);
             return 1;

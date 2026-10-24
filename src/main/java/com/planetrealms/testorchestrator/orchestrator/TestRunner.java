@@ -47,19 +47,23 @@ public class TestRunner {
 
         return this.prepareConnectedBots(requiredBots, index)
                 .thenApply(connectedBots -> {
-                    if (connectedBots.size() < requiredBots) {
-                        return TestResult.failure(
-                                "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
-                        );
-                    }
-
                     try {
-                        final var result = testExecution.run(testContext, connectedBots);
-                        // cleanup bots after test execution
-                        connectedBots.forEach(bot -> bot.disconnect("Test completed").join());
-                        return result;
+                        if (connectedBots.size() < requiredBots)
+                            return TestResult.failure("Not enough connected bots. Required: " + requiredBots
+                                    + ", available: " + connectedBots.size());
+
+                        return testExecution.run(testContext, connectedBots);
                     } catch (Exception exception) {
-                        return TestResult.failure("Test threw exception: " + exception.getMessage());
+                        return TestResult.failure("Test threw exception: " + exception);
+                    } finally {
+                        for (MinecraftBot bot : connectedBots) {
+                            if (!bot.isLoggedIn()) continue;
+                            try {
+                                bot.disconnect("Test completed").orTimeout(10, java.util.concurrent.TimeUnit.SECONDS).join();
+                            } catch (Exception exception) {
+                                System.err.println("Could not disconnect bot " + bot.getUsername() + ": " + exception);
+                            }
+                        }
                     }
                 });
     }
@@ -69,7 +73,7 @@ public class TestRunner {
         final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
 
         return this.connectBotsSequentially(bots, runtimeConfig)
-                .thenApply(ignored -> bots);
+                .thenApply(ignored -> bots.stream().filter(MinecraftBot::isLoggedIn).toList());
     }
 
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
