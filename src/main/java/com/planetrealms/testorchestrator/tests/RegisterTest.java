@@ -22,35 +22,52 @@ public class RegisterTest implements TestExecution {
     }
 
     @Override
+    public void onBotConnected(@NotNull TestContext testContext, @NotNull MinecraftBot bot) {
+        final var isAuthFuture = testContext.proxyProbeClient().awaitPlayerServer(
+                bot.getUsername(),
+                proxyServer -> proxyServer.serverType() == ProtocolServerType.AUTH,
+                Duration.ofSeconds(10)
+        );
+
+        if (!isAuthFuture.join()) {
+            final ProxyServer currentServer = testContext.proxyProbeClient()
+                    .findPlayerServer(bot.getUsername())
+                    .join();
+            throw new IllegalStateException(
+                    "Bot is not on the expected AUTH server. Current server: "
+                            + (currentServer != null ? currentServer.serverId() : "null")
+            );
+        }
+
+        final var isOnDifferentServerFuture = testContext.proxyProbeClient().awaitPlayerServer(
+                bot.getUsername(),
+                proxyServer -> proxyServer.serverType() != ProtocolServerType.AUTH,
+                Duration.ofSeconds(10)
+        );
+        bot.sendCommand("register 17Oe0SY7Gkid 17Oe0SY7Gkid");
+
+        if (!isOnDifferentServerFuture.join()) {
+            final ProxyServer currentServer = testContext.proxyProbeClient()
+                    .findPlayerServer(bot.getUsername())
+                    .join();
+            throw new IllegalStateException(
+                    "Bot did not leave the AUTH server after registration. Current server: "
+                            + (currentServer != null ? currentServer.serverId() : "null")
+            );
+        }
+    }
+
+    @Override
     public @NotNull TestResult run(@NotNull TestContext testContext, @NotNull List<@NotNull MinecraftBot> connectedBots) {
         for (final MinecraftBot bot : connectedBots) {
-            final var isAuthFuture = testContext.proxyProbeClient().awaitPlayerServer(
-                    bot.getUsername(),
-                    proxyServer -> proxyServer.serverType() == ProtocolServerType.AUTH,
-                    Duration.ofSeconds(10)
-            );
+            final ProxyServer currentServer = testContext.proxyProbeClient()
+                    .findPlayerServer(bot.getUsername())
+                    .join();
 
-            final ProxyServer authServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
-
-            if (!isAuthFuture.join()) {
+            if (currentServer == null || currentServer.serverType() == ProtocolServerType.AUTH) {
                 return TestResult.failure(
-                        "Bot is not on the expected AUTH server. Current server: " + (authServer != null ? authServer.serverId() : "null")
-                );
-            }
-
-            final var isOnDifferentServerFuture = testContext.proxyProbeClient().awaitPlayerServer(
-                    bot.getUsername(),
-                    proxyServer -> proxyServer.serverType() != ProtocolServerType.AUTH,
-                    Duration.ofSeconds(10)
-            );
-            bot.sendCommand("register 17Oe0SY7Gkid 17Oe0SY7Gkid");
-
-            final boolean isOnDifferentServer = isOnDifferentServerFuture.join();
-            final ProxyServer newServer = testContext.proxyProbeClient().findPlayerServer(bot.getUsername()).join();
-
-            if (!isOnDifferentServer) {
-                return TestResult.failure(
-                        "Bot did not move to a different server after registration. Previous server: " + (authServer != null ? authServer.serverId() : "null") + ", Current server: " + (newServer != null ? newServer.serverId() : "null")
+                        "Bot " + bot.getUsername() + " is still on AUTH or disconnected after registration. Current server: "
+                                + (currentServer != null ? currentServer.serverId() : "null")
                 );
             }
         }
