@@ -21,3 +21,9 @@
 **Learning:** When a registered bot disconnects and reconnects with the same username, the proxy uses the persisted auth state in database/Redis to bypass the `AUTH` server and route the player directly to `LOBBY`. Reconnect scenarios must instantiate a fresh `MinecraftBot` instance with the same username, explicitly trigger `connect()`, and await `ProtocolServerType.LOBBY` with a finite timeout rather than assuming immediate connection.
 
 **Action:** Tests verifying player lifecycle re-entry must disconnect the initial bot, connect a new bot with the matching username using environment-derived proxy configuration, and verify routing with `ProxyProbeClient.awaitPlayerServer`.
+
+## 2026-10-25 - Multi-slot concurrent queue releases
+
+**Learning:** When multiple lobby slots open up simultaneously (e.g., when several lobby players disconnect concurrently), each queued bot transitions asynchronously from QUEUE to LOBBY. Awaiting each queued bot's transition via `ProxyProbeClient.awaitPlayerServer` ensures all queued players advance and the network returns to full lobby capacity (`totalLobbyCapacity`) without leaving bots stranded in queue.
+
+**Action:** Multi-slot queue advancement tests should disconnect multiple lobby bots concurrently and use `ProxyProbeClient.awaitPlayerServer` with a finite timeout for each queued bot to verify all queued players reach LOBBY.
