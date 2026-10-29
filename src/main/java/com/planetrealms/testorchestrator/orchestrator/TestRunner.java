@@ -61,10 +61,15 @@ public class TestRunner {
                                 .toList();
 
                         if (connectedBots.size() < requiredBots) {
+                            final List<String> failures = new ArrayList<>(prepared.failures());
+                            prepared.bots().stream()
+                                    .filter(bot -> !bot.isLoggedIn())
+                                    .forEach(bot -> failures.add("Bot " + bot.getUsername() + " disconnected after preparation"));
+
                             return TestResult.failure(
                                     "Not enough connected and prepared bots. Required: " + requiredBots
                                             + ", available: " + connectedBots.size()
-                                            + (prepared.failures().isEmpty() ? "" : ". Errors: " + String.join("; ", prepared.failures()))
+                                            + (failures.isEmpty() ? "" : ". Errors: " + String.join("; ", failures))
                             );
                         }
 
