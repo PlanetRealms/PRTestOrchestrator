@@ -16,12 +16,20 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 public class TestRunner {
+    private static final long CONNECTION_DELAY_MILLIS = 10000;
+    private static final long CONNECTION_TIMEOUT_SECONDS = 30;
+
     private final @NotNull AppConfig appConfig;
     private final @NotNull ProxyProbeClient proxyProbeClient;
     private final @NotNull BackendProbeClient backendProbeClient;
+
+    private record PreparedBots(List<MinecraftBot> bots, List<String> failures) {
+    }
 
     public @NotNull CompletableFuture<@NotNull TestResult> runTest(
             int index,
@@ -45,61 +53,108 @@ public class TestRunner {
 
         final int requiredBots = testExecution.getRequirements(testContext).requiredBots();
 
-        return this.prepareConnectedBots(requiredBots, index)
-                .thenApply(connectedBots -> {
-                    if (connectedBots.size() < requiredBots) {
-                        return TestResult.failure(
-                                "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
-                        );
-                    }
-
+        return this.prepareConnectedBots(requiredBots, index, testContext, testExecution)
+                .thenApply(prepared -> {
                     try {
-                        final var result = testExecution.run(testContext, connectedBots);
-                        // cleanup bots after test execution
-                        connectedBots.forEach(bot -> bot.disconnect("Test completed").join());
-                        return result;
+                        final List<MinecraftBot> connectedBots = prepared.bots().stream()
+                                .filter(MinecraftBot::isLoggedIn)
+                                .toList();
+
+                        if (connectedBots.size() < requiredBots) {
+                            return TestResult.failure(
+                                    "Not enough connected and prepared bots. Required: " + requiredBots
+                                            + ", available: " + connectedBots.size()
+                                            + (prepared.failures().isEmpty() ? "" : ". Errors: " + String.join("; ", prepared.failures()))
+                            );
+                        }
+
+                        return testExecution.run(testContext, connectedBots);
                     } catch (Exception exception) {
                         return TestResult.failure("Test threw exception: " + exception.getMessage());
+                    } finally {
+                        for (MinecraftBot bot : prepared.bots()) {
+                            try {
+                                bot.disconnect("Test completed").join();
+                            } catch (Exception exception) {
+                                System.err.println("Failed to disconnect bot " + bot.getUsername() + ": " + exception.getMessage());
+                            }
+                        }
                     }
                 });
     }
 
-    public @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> prepareConnectedBots(int amount, int index) {
+    private @NotNull CompletableFuture<PreparedBots> prepareConnectedBots(
+            int amount,
+            int index,
+            @NotNull TestContext testContext,
+            @NotNull TestExecution testExecution
+    ) {
         final List<MinecraftBot> bots = this.createBots(amount, index);
+        final List<MinecraftBot> preparedBots = new ArrayList<>();
+        final List<String> failures = new ArrayList<>();
         final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
 
-        return this.connectBotsSequentially(bots, runtimeConfig)
-                .thenApply(ignored -> bots);
+        return this.connectBotsSequentially(bots, runtimeConfig, testContext, testExecution, preparedBots, failures)
+                .thenApply(ignored -> new PreparedBots(List.copyOf(preparedBots), List.copyOf(failures)));
     }
 
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
             @NotNull List<MinecraftBot> bots,
-            @NotNull RuntimeConfig runtimeConfig
+            @NotNull RuntimeConfig runtimeConfig,
+            @NotNull TestContext testContext,
+            @NotNull TestExecution testExecution,
+            @NotNull List<MinecraftBot> preparedBots,
+            @NotNull List<String> failures
     ) {
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
 
-        for (MinecraftBot bot : bots) {
-            chain = chain
-                    .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
-                    .thenCompose(ignored -> this.delay(10000))
-                    .exceptionally(exception -> {
-                        System.err.println("Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage());
-                        return null;
-                    });
+        for (int i = 0; i < bots.size(); i++) {
+            final MinecraftBot bot = bots.get(i);
+
+            chain = chain.thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort())
+                    .orTimeout(CONNECTION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .thenCompose(connected -> testExecution.onBotConnected(testContext, bot))
+                    .thenAccept(prepared -> {
+                        if (!bot.isLoggedIn())
+                            throw new IllegalStateException("Bot disconnected during preparation.");
+
+                        preparedBots.add(bot);
+                    })
+                    .exceptionallyCompose(exception -> {
+                        final String failure = "Bot " + bot.getUsername() + ": " + errorMessage(exception);
+                        failures.add(failure);
+                        System.err.println("Failed to prepare " + failure);
+
+                        return bot.disconnect("Bot preparation failed")
+                                .exceptionally(disconnectException -> {
+                                    System.err.println("Failed to disconnect " + bot.getUsername() + ": " + errorMessage(disconnectException));
+                                    return null;
+                                });
+                    })
+            );
+
+            // Keep the existing join throttle, but never delay the current bot's authentication.
+            if (i < bots.size() - 1)
+                chain = chain.thenCompose(ignored -> this.delay(CONNECTION_DELAY_MILLIS));
         }
 
         return chain;
     }
 
     private @NotNull CompletableFuture<Void> delay(long millis) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                Thread.sleep(millis);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new RuntimeException(exception);
-            }
-        });
+        return CompletableFuture.runAsync(
+                () -> {
+                },
+                CompletableFuture.delayedExecutor(millis, TimeUnit.MILLISECONDS)
+        );
+    }
+
+    private static @NotNull String errorMessage(@NotNull Throwable exception) {
+        Throwable cause = exception;
+        while (cause instanceof CompletionException && cause.getCause() != null)
+            cause = cause.getCause();
+
+        return cause.getMessage() != null ? cause.getMessage() : cause.toString();
     }
 
     private @NotNull List<MinecraftBot> createBots(int amount, int index) {
