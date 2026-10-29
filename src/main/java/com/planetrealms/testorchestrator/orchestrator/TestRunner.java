@@ -72,6 +72,7 @@ public class TestRunner {
                 .thenApply(ignored -> bots);
     }
 
+    // FIXME needs to register the bots though before they get register timeout
     private @NotNull CompletableFuture<Void> connectBotsSequentially(
             @NotNull List<MinecraftBot> bots,
             @NotNull RuntimeConfig runtimeConfig
