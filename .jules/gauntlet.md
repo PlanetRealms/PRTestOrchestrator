@@ -21,3 +21,9 @@
 **Learning:** When a registered bot disconnects and reconnects with the same username, the proxy uses the persisted auth state in database/Redis to bypass the `AUTH` server and route the player directly to `LOBBY`. Reconnect scenarios must instantiate a fresh `MinecraftBot` instance with the same username, explicitly trigger `connect()`, and await `ProtocolServerType.LOBBY` with a finite timeout rather than assuming immediate connection.
 
 **Action:** Tests verifying player lifecycle re-entry must disconnect the initial bot, connect a new bot with the matching username using environment-derived proxy configuration, and verify routing with `ProxyProbeClient.awaitPlayerServer`.
+
+## 2026-10-26 - Reconnecting registered players when network lobby capacity is full
+
+**Learning:** When a previously registered player reconnects and logs in via `/login` while all network lobby slots (`softCap * LOBBY_INSTANCES`) remain full, proxy/network routing routes the reconnecting player to `ProtocolServerType.QUEUE` rather than `ProtocolServerType.LOBBY`.
+
+**Action:** Reconnect scenarios testing capacity boundaries must await `ProtocolServerType.QUEUE` via `ProxyProbeClient.awaitPlayerServer` after `/login` when lobby slots are fully occupied.

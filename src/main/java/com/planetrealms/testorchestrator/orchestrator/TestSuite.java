@@ -6,6 +6,7 @@ import com.planetrealms.testorchestrator.tests.ConnectTest;
 import com.planetrealms.testorchestrator.tests.QueueDisconnectInQueueTest;
 import com.planetrealms.testorchestrator.tests.QueueFreesUpPlayersTest;
 import com.planetrealms.testorchestrator.tests.QueueHoldsPlayersTest;
+import com.planetrealms.testorchestrator.tests.QueueReconnectWhenFullTest;
 import com.planetrealms.testorchestrator.tests.RegisterReconnectTest;
 import com.planetrealms.testorchestrator.tests.RegisterTest;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,7 @@ public final class TestSuite {
         this.register(new QueueHoldsPlayersTest());
         this.register(new QueueFreesUpPlayersTest());
         this.register(new QueueDisconnectInQueueTest());
+        this.register(new QueueReconnectWhenFullTest());
     }
 
     @Unmodifiable
