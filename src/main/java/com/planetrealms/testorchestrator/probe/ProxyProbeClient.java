@@ -56,14 +56,14 @@ public final class ProxyProbeClient extends AbstractProbeClient {
                             ),
                             targetProxyId()
                     )
-                    .exceptionally(throwable -> {
-                        logger.error(
-                                "Failed to send player '{}' to server of type '{}'",
-                                username,
-                                serverType,
-                                throwable
-                        );
-                        return null;
+                    .whenComplete((_, throwable) -> {
+                        if (throwable != null)
+                            logger.error(
+                                    "Failed to send player '{}' to server of type '{}'",
+                                    username,
+                                    serverType,
+                                    throwable
+                            );
                     });
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(
@@ -91,13 +91,13 @@ public final class ProxyProbeClient extends AbstractProbeClient {
                             ),
                             targetProxyId()
                     )
-                    .exceptionally(throwable -> {
-                        logger.error(
-                                "Failed to find player server for '{}'",
-                                username,
-                                throwable
-                        );
-                        return null;
+                    .whenComplete((_, throwable) -> {
+                        if (throwable != null)
+                            logger.error(
+                                    "Failed to find player server for '{}'",
+                                    username,
+                                    throwable
+                            );
                     });
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(
