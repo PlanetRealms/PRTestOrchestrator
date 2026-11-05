@@ -47,16 +47,18 @@ public class TestRunner {
 
         return this.prepareConnectedBots(requiredBots, index)
                 .thenApply(connectedBots -> {
-                    if (connectedBots.size() < requiredBots) {
-                        return TestResult.failure(
-                                "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
-                        );
-                    }
-
                     try {
-                        return testExecution.run(testContext, connectedBots);
-                    } catch (Exception exception) {
-                        return TestResult.failure("Test threw exception: " + exception.getMessage());
+                        if (connectedBots.size() < requiredBots) {
+                            return TestResult.failure(
+                                    "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
+                            );
+                        }
+
+                        try {
+                            return testExecution.run(testContext, connectedBots);
+                        } catch (Exception exception) {
+                            return TestResult.failure("Test threw exception: " + exception.getMessage());
+                        }
                     } finally {
                         connectedBots.forEach(bot -> {
                             try {
