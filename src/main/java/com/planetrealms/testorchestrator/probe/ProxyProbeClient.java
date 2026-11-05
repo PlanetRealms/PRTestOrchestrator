@@ -3,8 +3,8 @@ package com.planetrealms.testorchestrator.probe;
 
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.testevents.proxy.ProxyServer;
-import com.planetrealms.testevents.proxy.impl.GetPlayerServerEvent;
-import com.planetrealms.testevents.proxy.impl.SendPlayerToServerEvent;
+import com.planetrealms.testevents.proxy.request.GetPlayerServerRequest;
+import com.planetrealms.testevents.proxy.request.SendPlayerToServerRequest;
 import com.planetrealms.testorchestrator.config.AppConfig;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,9 +34,9 @@ public final class ProxyProbeClient extends AbstractProbeClient {
             @NotNull ProtocolServerType serverType
     ) {
         try {
-            return infrastructure.getProxyEventBus()
-                    .postToServerAndWaitForResponse(
-                            new SendPlayerToServerEvent(
+            return infrastructure.getProxyMessageBus()
+                    .request(
+                            new SendPlayerToServerRequest(
                                     orchestratorId(),
                                     username,
                                     serverType
@@ -70,9 +70,9 @@ public final class ProxyProbeClient extends AbstractProbeClient {
             @NotNull String username
     ) {
         try {
-            return infrastructure.getProxyEventBus()
-                    .postToServerAndWaitForResponse(
-                            new GetPlayerServerEvent(
+            return infrastructure.getProxyMessageBus()
+                    .request(
+                            new GetPlayerServerRequest(
                                     orchestratorId(),
                                     username
                             ),

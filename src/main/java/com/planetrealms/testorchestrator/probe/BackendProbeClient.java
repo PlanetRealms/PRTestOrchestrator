@@ -1,6 +1,6 @@
 package com.planetrealms.testorchestrator.probe;
 
-import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
+import com.planetrealms.event.impl.rabbitmq.RabbitMessage;
 import com.planetrealms.testorchestrator.config.AppConfig;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,15 +13,15 @@ public final class BackendProbeClient extends AbstractProbeClient {
         super(appConfig, infrastructure);
     }
 
-    public void post(@NotNull RabbitEvent event) {
-        infrastructure.getBackendEventBus().post(event);
+    public void broadcast(@NotNull RabbitMessage message) {
+        infrastructure.getBackendMessageBus().broadcast(message);
     }
 
-    public void postToServer(@NotNull RabbitEvent event, @NotNull String targetServerId) {
-        infrastructure.getBackendEventBus().postToServer(event, targetServerId);
+    public void send(@NotNull RabbitMessage message, @NotNull String targetServerId) {
+        infrastructure.getBackendMessageBus().send(message, targetServerId);
     }
 
-    public void postToGroup(@NotNull RabbitEvent event, @NotNull String groupName) {
-        infrastructure.getBackendEventBus().postToGroup(event, groupName);
+    public void sendToGroup(@NotNull RabbitMessage message, @NotNull String groupName) {
+        infrastructure.getBackendMessageBus().sendToGroup(message, groupName);
     }
 }
