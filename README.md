@@ -20,13 +20,19 @@ Required dependencies:
 
 ```text
 PRBots
-PREvents
-PRProtocol
-PRTestEvents-backend
-PRTestEvents-proxy
+PREvents (new RabbitMessageBus / RPCRequest API)
+PRProtocol-all
+PRTestEvents-proxy (new shared request contracts)
 ```
 
-The exact JAR filenames do not matter. All `*.jar` files in `libs/` are automatically added to the orchestrator classpath.
+Build and publish PREvents, PRProtocol, and PRTestEvents first, then copy their
+latest JARs to `libs/`. Remove old versions: all `*.jar` files in `libs/`
+are automatically added to the classpath, and duplicate old/new classes will
+cause unpredictable results. The orchestrator uses the shared requests directly
+and does not need PRTestEvents-backend for its current probes.
+
+The orchestrator's dedicated test RabbitMQ exchange is separate from the
+production PRCommunication exchange.
 
 ### 3. Configure the test infrastructure
 

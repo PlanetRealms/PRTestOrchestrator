@@ -5,8 +5,8 @@ import com.rabbitmq.client.Channel;
 import com.planetrealms.event.EventSubscription;
 import com.planetrealms.event.bus.EventBus;
 import com.planetrealms.event.bus.SimpleEventBus;
-import com.planetrealms.event.impl.rabbitmq.RabbitEvent;
-import com.planetrealms.event.impl.rabbitmq.RabbitEventBus;
+import com.planetrealms.event.impl.rabbitmq.RabbitMessage;
+import com.planetrealms.event.impl.rabbitmq.RabbitMessageBus;
 import com.planetrealms.event.impl.rabbitmq.RabbitManager;
 import com.planetrealms.event.registry.EventRegistry;
 import com.planetrealms.event.registry.SimpleEventRegistry;
@@ -22,10 +22,10 @@ public final class ProbeInfrastructure implements AutoCloseable {
 
     @Getter(AccessLevel.NONE)
     private RabbitManager rabbitManager;
-    private EventRegistry<RabbitEvent> localEventRegistry;
-    private EventBus<RabbitEvent> localEventBus;
-    private RabbitEventBus<RabbitEvent> backendEventBus;
-    private RabbitEventBus<RabbitEvent> proxyEventBus;
+    private EventRegistry<RabbitMessage> localMessageRegistry;
+    private EventBus<RabbitMessage> localMessageBus;
+    private RabbitMessageBus<RabbitMessage> backendMessageBus;
+    private RabbitMessageBus<RabbitMessage> proxyMessageBus;
 
     public ProbeInfrastructure(@NotNull AppConfig appConfig) {
         this.appConfig = appConfig;
@@ -45,9 +45,9 @@ public final class ProbeInfrastructure implements AutoCloseable {
         );
         this.rabbitManager.initializeConnection();
 
-        this.localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
-        this.localEventBus = new SimpleEventBus<>(
-                localEventRegistry,
+        this.localMessageRegistry = new SimpleEventRegistry<>(RabbitMessage.class);
+        this.localMessageBus = new SimpleEventBus<>(
+                localMessageRegistry,
                 new EventBus.EventExceptionHandler() {
                     @Override
                     public <E> void eventExceptionCaught(
@@ -63,7 +63,6 @@ public final class ProbeInfrastructure implements AutoCloseable {
                 }
         );
 
-        ProbeEventRegistrations.registerAll(localEventRegistry);
 
         final Channel backendChannel = rabbitManager.createChannel();
         final Channel proxyChannel = rabbitManager.createChannel();
@@ -71,22 +70,22 @@ public final class ProbeInfrastructure implements AutoCloseable {
         final AppConfig.OrchestratorConfig orchestrator = rabbitMqConf.orchestrator();
         final String instanceId = orchestrator.instanceId();
 
-        this.backendEventBus = new RabbitEventBus<>(
+        this.backendMessageBus = new RabbitMessageBus<>(
+                RabbitMessage.class,
                 rabbitMqConf.exchanges().backendEventsExchange(),
                 JsonUtils.GSON,
                 backendChannel,
                 instanceId,
-                localEventBus,
-                localEventRegistry
+                localMessageBus
         );
 
-        this.proxyEventBus = new RabbitEventBus<>(
+        this.proxyMessageBus = new RabbitMessageBus<>(
+                RabbitMessage.class,
                 rabbitMqConf.exchanges().proxyEventsExchange(),
                 JsonUtils.GSON,
                 proxyChannel,
                 instanceId,
-                localEventBus,
-                localEventRegistry
+                localMessageBus
         );
 
         final String backendQueue = instanceId + "." + orchestrator.backendQueueSuffix();
@@ -96,7 +95,7 @@ public final class ProbeInfrastructure implements AutoCloseable {
                 backendQueue,
                 rabbitMqConf.exchanges().backendEventsExchange(),
                 orchestrator.queueTtlMillis(),
-                RabbitEventBus.BROADCAST_KEY,
+                RabbitMessageBus.BROADCAST_KEY,
                 instanceId,
                 "backend",
                 "skyblock"
@@ -106,13 +105,13 @@ public final class ProbeInfrastructure implements AutoCloseable {
                 proxyQueue,
                 rabbitMqConf.exchanges().proxyEventsExchange(),
                 orchestrator.queueTtlMillis(),
-                RabbitEventBus.BROADCAST_KEY,
+                RabbitMessageBus.BROADCAST_KEY,
                 instanceId,
                 "proxy"
         );
 
-        backendEventBus.startListening(backendQueue);
-        proxyEventBus.startListening(proxyQueue);
+        backendMessageBus.startListening(backendQueue);
+        proxyMessageBus.startListening(proxyQueue);
     }
 
     @Override
