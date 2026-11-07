@@ -47,19 +47,28 @@ public class TestRunner {
 
         return this.prepareConnectedBots(requiredBots, index)
                 .thenApply(connectedBots -> {
-                    if (connectedBots.size() < requiredBots) {
-                        return TestResult.failure(
-                                "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
-                        );
-                    }
-
                     try {
-                        final var result = testExecution.run(testContext, connectedBots);
-                        // cleanup bots after test execution
-                        connectedBots.forEach(bot -> bot.disconnect("Test completed").join());
-                        return result;
-                    } catch (Exception exception) {
-                        return TestResult.failure("Test threw exception: " + exception.getMessage());
+                        if (connectedBots.size() < requiredBots) {
+                            return TestResult.failure(
+                                    "Not enough connected bots. Required: " + requiredBots + ", available: " + connectedBots.size()
+                            );
+                        }
+
+                        try {
+                            return testExecution.run(testContext, connectedBots);
+                        } catch (Exception exception) {
+                            return TestResult.failure("Test threw exception: " + exception.getMessage());
+                        }
+                    } finally {
+                        connectedBots.forEach(bot -> {
+                            try {
+                                bot.disconnect("Test completed").join();
+                            } catch (Exception exception) {
+                                System.err.println(
+                                        "Failed to disconnect bot " + bot.getUsername() + ": " + exception.getMessage()
+                                );
+                            }
+                        });
                     }
                 });
     }
@@ -68,39 +77,32 @@ public class TestRunner {
         final List<MinecraftBot> bots = this.createBots(amount, index);
         final RuntimeConfig runtimeConfig = RuntimeConfig.fromEnvironment();
 
-        return this.connectBotsSequentially(bots, runtimeConfig)
-                .thenApply(ignored -> bots);
+        return this.connectBotsSequentially(bots, runtimeConfig);
     }
 
-    // FIXME needs to register the bots though before they get register timeout
-    private @NotNull CompletableFuture<Void> connectBotsSequentially(
+    private @NotNull CompletableFuture<@NotNull List<@NotNull MinecraftBot>> connectBotsSequentially(
             @NotNull List<MinecraftBot> bots,
             @NotNull RuntimeConfig runtimeConfig
     ) {
+        final List<MinecraftBot> connectedBots = new ArrayList<>();
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
 
         for (MinecraftBot bot : bots) {
-            chain = chain
-                    .thenCompose(ignored -> bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort()))
-                    .thenCompose(ignored -> this.delay(10000))
-                    .exceptionally(exception -> {
-                        System.err.println("Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage());
-                        return null;
-                    });
+            chain = chain.thenCompose(ignored ->
+                    bot.connect(runtimeConfig.proxyHost(), runtimeConfig.proxyPort())
+                            .thenRun(() -> connectedBots.add(bot))
+                            .exceptionally(exception -> {
+                                System.err.println(
+                                        "Failed to connect bot " + bot.getUsername() + ": " + exception.getMessage()
+                                );
+                                return null;
+                            })
+            );
         }
 
-        return chain;
-    }
-
-    private @NotNull CompletableFuture<Void> delay(long millis) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                Thread.sleep(millis);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new RuntimeException(exception);
-            }
-        });
+        // No 10-second pause after every join: the first bot must not hit
+        // the auth registration deadline while later bots are connecting.
+        return chain.thenApply(ignored -> List.copyOf(connectedBots));
     }
 
     private @NotNull List<MinecraftBot> createBots(int amount, int index) {

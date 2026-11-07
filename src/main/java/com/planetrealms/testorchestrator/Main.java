@@ -11,6 +11,7 @@ import com.planetrealms.testorchestrator.probe.ProxyProbeClient;
 import com.planetrealms.testorchestrator.report.HtmlReportGenerator;
 
 import java.nio.file.Path;
+import java.util.concurrent.CompletionException;
 
 public final class Main {
 
@@ -79,6 +80,26 @@ public final class Main {
                     probeInfrastructure
             );
 
+            try {
+                final var registeredServers = proxyProbeClient.getRegisteredServers().join();
+                System.out.println(
+                        "Proxy test RPC ready (" + config.rabbitMq().exchanges().proxyEventsExchange()
+                                + ", target " + config.rabbitMq().orchestrator().targetProxyServerId()
+                                + "); registered backends: " + registeredServers
+                );
+            } catch (CompletionException error) {
+                System.err.println(
+                        "Proxy test RPC preflight failed on exchange '"
+                                + config.rabbitMq().exchanges().proxyEventsExchange()
+                                + "' targeting instance '"
+                                + config.rabbitMq().orchestrator().targetProxyServerId()
+                                + "'. Check that PRProxy test.enabled=true, its test.exchange matches, "
+                                + "and PRProxy is deployed with the new PRTestEvents request classes."
+                );
+                error.printStackTrace(System.err);
+                return 1;
+            }
+
             final BackendProbeClient backendProbeClient = new BackendProbeClient(
                     config,
                     probeInfrastructure
@@ -101,7 +122,7 @@ public final class Main {
                 System.err.println("⚠️ Failed to generate test report: " + reportException.getMessage());
             }
 
-            return 0;
+            return results.stream().allMatch(result -> result.result().success()) ? 0 : 1;
         } catch (Exception exception) {
             exception.printStackTrace(System.err);
             return 1;

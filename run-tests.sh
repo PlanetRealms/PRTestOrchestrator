@@ -37,6 +37,10 @@ cleanup() {
     docker rm -f "$ORCHESTRATOR_CONTAINER" >/dev/null 2>&1 || true
 
     if [[ -f "$INFRA_COMPOSE" && -f "$GENERATED_COMPOSE" ]]; then
+        if (( exit_code != 0 )); then
+            echo "==> Test run failed; recent proxy logs:"
+            compose logs --no-color --tail 200 proxy || true
+        fi
         compose down --remove-orphans --volumes >/dev/null 2>&1 || true
     fi
 
@@ -169,6 +173,3 @@ docker run \
 echo
 echo "==> Tests completed successfully"
 echo "Test report is available at: file://$REPORT_PATH"
-
-
-echo "==> Tests completed successfully"
